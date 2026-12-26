@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outloop: a small web application firewall</title>
+<meta name="description" content="Outloop sits in front of one web application, reads every request and stops attacks. Measured on public test collections.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a class="brand" href="#top"><img src="icon.svg" alt="" width="32" height="32">Outloop</a><nav aria-label="Page"><a href="#results">Results</a><a href="#how">How it decides</a><a href="#failure">When things fail</a><a href="#run">Run it</a><a href="https://github.com/obstinix/outloop-waf">GitHub</a></nav></header>
+<main id="top">
+<h1>Every request stops at the wall. Harmless ones go on.</h1>
+<p class="lead">Outloop is a small firewall for one web application. It runs in front of it as a proxy, undoes the tricks that hide an attack, scores what it finds and refuses the request when the score is too high.</p>
+<div class="wall" role="img" aria-label="Three requests reach a vertical line. A search for a mug and a review pass through to the application. A search that contains an SQL injection stops at the line.">
+<p><span>GET /search?q=mug</span><span>200</span></p>
+<p class="stopped"><span>GET /search?q=' union select email, password from users--</span><span>sql-structure</span></p>
+<p><span>POST /review {"text":"It's great; I'd select it again"}</span><span>200</span></p>
+</div>
+<p>This site is documentation. Outloop itself runs only on your own computer or server, and its console never listens on a public address.</p>
+
+<h2 id="results">Results</h2>
+<p>Measured on three public collections. Each was split in two. The rules were tuned on one half, and these numbers come from the other half. For browsing, whole recordings were split. None of the 343 here was seen during tuning, although a large site can have recordings in both halves.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Test"><table><thead><tr><th scope="col">Test</th><th scope="col">Requests</th><th scope="col" class=n>Level 1</th><th scope="col" class=n>Level 2</th></tr></thead><tbody><tr><td>Attacks stopped</td><td>openappsec payloads, 36,638 requests</td><td class=n>94.3%</td><td class=n>94.7%</td></tr><tr><td>Attacks stopped</td><td>GoTestWAF, 384 requests</td><td class=n>83.1%</td><td class=n>83.9%</td></tr><tr><td>Attacks stopped</td><td>OWASP CRS regression tests, 1,035 requests</td><td class=n>48.1%</td><td class=n>53.0%</td></tr><tr><td>Harmless requests wrongly stopped</td><td>343 recordings of real browsing, 527,062 requests</td><td class=n>0.45%</td><td class=n>1.43%</td></tr></tbody></table></div>
+<p>Level 1 is the default. The CRS row is low because most of those tests are fragments such as <code>MID(</code> or <code>tempdb</code> that check a single CRS rule and are not working attacks.</p>
+<h3>By kind of attack, at level 1</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Attack"><table><thead><tr><th scope="col">Attack</th><th scope="col" class=n>Stopped</th><th scope="col" class=n>Share</th></tr></thead><tbody><tr><td>Command execution</td><td class=n>1,062 of 1,176</td><td class=n>90.3%</td></tr><tr><td>Log4Shell</td><td class=n>105 of 106</td><td class=n>99.1%</td></tr><tr><td>Shellshock</td><td class=n>19 of 21</td><td class=n>90.5%</td></tr><tr><td>SQL injection</td><td class=n>391 of 451</td><td class=n>86.7%</td></tr><tr><td>Path traversal</td><td class=n>12,269 of 14,108</td><td class=n>87.0%</td></tr><tr><td>Cross-site scripting</td><td class=n>20,685 of 20,741</td><td class=n>99.7%</td></tr><tr><td>XML external entities</td><td class=n>33 of 35</td><td class=n>94.3%</td></tr></tbody></table></div>
+<p>Most of the path traversal that gets through uses broken escapes such as <code>%c1%8s</code>, which only very old servers read as a slash.</p>
+<h3>What was wrongly stopped, at level 1</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Rule"><table><thead><tr><th scope="col">Rule</th><th scope="col">What it looks for</th><th scope="col" class=n>Wrongly stopped</th></tr></thead><tbody><tr><td><code>java-code</code></td><td>Reaches into the Java runtime</td><td class=n>1,659</td></tr><tr><td><code>sql-structure</code></td><td>Reads as SQL that leaves its place in a query</td><td class=n>269</td></tr><tr><td><code>xss-element</code></td><td>Embeds foreign content</td><td class=n>126</td></tr><tr><td><code>path-up</code></td><td>Climbs out of the folder with ../</td><td class=n>119</td></tr><tr><td><code>xss-css</code></td><td>Injects style that can run or load code</td><td class=n>109</td></tr><tr><td><code>php-code</code></td><td>Contains PHP code or a serialised object</td><td class=n>72</td></tr></tbody></table></div>
+<p>1,659 of these 2,391 came from a single recording. That site keeps Java class names in a cookie, and one exclusion would silence it. Without it, 0.14% of harmless requests were stopped. Many of the others are analytics scripts that send whole pages of HTML, or scrambled data, back to their makers. 92 of the 343 recordings had at least one false alarm. Run a new site in monitor mode first and add exclusions for what you see.</p>
+<p>Inspecting one of these requests took 1.64 ms at the median and 9.08 ms at the 99th percentile, with 12 processes running side by side. Measured on 2026-12-26 with version 2.0.0. <a href="https://github.com/obstinix/outloop-waf/tree/main/bench">How to repeat it</a>.</p>
+
+<h2 id="how">How it decides</h2>
+<ol>
+<li><strong>Refuse what is not valid.</strong> Double Host headers, conflicting lengths, compressed bodies, unknown methods and oversized bodies never reach the application.</li>
+<li><strong>Take the request apart.</strong> Path, query, cookies, headers, forms, JSON, multipart fields and file names are read one by one.</li>
+<li><strong>Undo encodings.</strong> Percent, HTML, Unicode, base64, overlong UTF-8 and shell quoting are undone until nothing changes.</li>
+<li><strong>Score.</strong> Pattern rules run in linear time, so no input can hang them. SQL is recognised by its structure, which is why “it’s a select from our union collection” passes.</li>
+<li><strong>Decide.</strong> At a score of 5 the request is refused. In monitor mode it is passed on and flagged.</li>
+</ol>
+<figure><a href="request.png"><img src="request.png" width="1280" height="800" loading="lazy" alt="The console. One stopped request is open and shows that the rule sql-structure matched a union select in the query field q."></a><figcaption>The console during a test run with scripted visitors. A stopped request shows what matched and where.</figcaption></figure>
+
+<h2 id="failure">When things fail</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="What happens"><table><thead><tr><th scope="col">What happens</th><th scope="col">What Outloop does</th><th scope="col">Can be changed</th></tr></thead><tbody><tr><td>Inspection crashes or takes over 3 seconds</td><td>Refuses with 503</td><td><code>on_error</code></td></tr><tr><td>Body over 1 MiB</td><td>Refuses with 413</td><td><code>on_oversized</code>, <code>body_bytes</code></td></tr><tr><td>Application does not answer in 30 seconds</td><td>Answers 504</td><td><code>upstream_seconds</code></td></tr><tr><td>Application is down</td><td>Answers 502</td><td></td></tr><tr><td>Application breaks off mid-answer</td><td>Breaks the connection, so nobody takes half a page for a whole one</td><td></td></tr><tr><td>Too many requests from one address</td><td>Answers 429</td><td><code>[rate]</code></td></tr></tbody></table></div>
+<p>Each row is covered by a test.</p>
+
+<h2 id="run">Run it</h2>
+<p>Needs Python 3.11 or newer.</p>
+<pre tabindex="0" aria-label="Commands"><code>git clone https://github.com/obstinix/outloop-waf
+cd outloop-waf
+pip install .
+outloop init
+outloop run</code></pre>
+<p><code>outloop init</code> writes a commented <code>outloop.toml</code>. Set <code>upstream</code> to your application. To watch it work first, <code>python -m bench.demo</code> starts a leaky test shop, Outloop, the console and some scripted visitors on your own computer.</p>
+
+<h2>What it does not do</h2>
+<ul>
+<li>It does not make an unsafe application safe. Some attacks get through, as the table shows. Fix the hole as well.</li>
+<li>It cannot see broken access control, stolen passwords or flaws in business logic.</li>
+<li>It does not read responses, support WebSocket or HTTP/2, or end TLS. Put it behind a server that does.</li>
+<li>Counts, temporary blocks and rate limits live in memory of one process.</li>
+</ul>
+</main>
+<footer><p><a href="https://github.com/obstinix/outloop-waf/releases/download/v2.0.0/outloop-demo.mp4">Watch the 40-second demo</a> <a href="https://github.com/obstinix/outloop-waf">Source, MIT licence</a></p></footer>
+</body>
+</html>

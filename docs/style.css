@@ -1,0 +1,44 @@
+@font-face { font-family: "Commit Mono"; src: url(mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Commit Mono"; src: url(mono-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url(text-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url(text-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+:root { color-scheme: dark; --ground: #17130d; --raised: #221c13; --line: #4a3f2c; --text: #f3e6cb; --dim: #b3a384; --amber: #ffad3b; --stop: #ff7a66; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0 auto; max-width: 62rem; padding: 0 1.25rem; background: var(--ground); color: var(--text); font: 1.125rem/1.6 "Atkinson Hyperlegible", system-ui, sans-serif; }
+h1, h2, h3, code, pre, .brand, .wall { font-family: "Commit Mono", ui-monospace, monospace; font-variant-ligatures: none; }
+h1 { font-size: clamp(1.6rem, 4.6vw, 2.6rem); line-height: 1.2; max-width: 22ch; margin: 3.5rem 0 1.25rem; text-wrap: balance; }
+h2 { font-size: 1.4rem; margin: 4rem 0 .75rem; }
+h3 { font-size: 1.05rem; margin: 2.25rem 0 .5rem; }
+p, ul, ol { max-width: 66ch; }
+p { margin: 0 0 1rem; }
+li { margin-bottom: .5rem; }
+a { color: var(--amber); }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+code { font-size: .88em; overflow-wrap: anywhere; }
+pre { background: var(--raised); padding: 1rem 1.25rem; overflow-x: auto; line-height: 1.7; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 2rem; padding: 1.25rem 0; }
+.brand { display: flex; gap: .6rem; align-items: center; color: var(--text); text-decoration: none; font-weight: 700; margin-right: auto; }
+nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+nav a { color: var(--dim); text-decoration: none; padding: .4rem 0; }
+nav a:hover { color: var(--text); text-decoration: underline; }
+.lead { font-size: 1.25rem; }
+.wall { position: relative; margin: 2.75rem 0; font-size: .95rem; padding: .5rem 0; }
+.wall::before { content: ""; position: absolute; inset: 0 auto 0 calc(100% - 9.5rem); width: 3px; background: var(--amber); }
+.wall p { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem; max-width: none; margin: 0; padding: .45rem 0; position: relative; }
+.wall span { overflow-wrap: anywhere; padding-right: 1.25rem; }
+.wall span + span { padding: 0 0 0 1.25rem; }
+.wall .stopped { color: var(--stop); }
+.wall .stopped::after { content: ""; position: absolute; left: calc(100% - 9.5rem - 7px); top: .45rem; bottom: .45rem; width: 10px; background: var(--stop); }
+.scroll { overflow-x: auto; margin: 1.25rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 1rem; }
+th { color: var(--dim); font-weight: 400; text-align: left; }
+th, td { padding: .55rem 1.25rem .55rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.n:last-child { padding-right: 0; }
+figure { margin: 2.5rem 0; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+figcaption { color: var(--dim); font-size: 1rem; padding-top: .5rem; }
+footer { margin: 4rem 0 3rem; }
+footer a { margin-right: 1.5rem; }
+@media (max-width: 600px) { .wall { font-size: .8rem; } .wall::before { left: calc(100% - 6.5rem); } .wall p { grid-template-columns: minmax(0, 1fr) 6.5rem; } .wall .stopped::after { left: calc(100% - 6.5rem - 7px); } .wall span + span { padding-left: .8rem; } }
