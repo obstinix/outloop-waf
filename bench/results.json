@@ -1,0 +1,1057 @@
+{
+ "version": "2.0.0",
+ "date": "2026-12-26",
+ "machine": "Windows, Python 3.11.9, 12 processes",
+ "every": 1,
+ "rows": [
+  {
+   "source": "crs",
+   "group": "930-APPLICATION-ATTACK-LFI",
+   "attack": true,
+   "split": "held-out",
+   "requests": 29,
+   "blocked": 16,
+   "blocked_level_2": 16
+  },
+  {
+   "source": "crs",
+   "group": "930-APPLICATION-ATTACK-LFI",
+   "attack": true,
+   "split": "tune",
+   "requests": 28,
+   "blocked": 13,
+   "blocked_level_2": 13
+  },
+  {
+   "source": "crs",
+   "group": "931-APPLICATION-ATTACK-RFI",
+   "attack": true,
+   "split": "held-out",
+   "requests": 8,
+   "blocked": 1,
+   "blocked_level_2": 2
+  },
+  {
+   "source": "crs",
+   "group": "931-APPLICATION-ATTACK-RFI",
+   "attack": true,
+   "split": "tune",
+   "requests": 6,
+   "blocked": 1,
+   "blocked_level_2": 2
+  },
+  {
+   "source": "crs",
+   "group": "932-APPLICATION-ATTACK-RCE",
+   "attack": true,
+   "split": "held-out",
+   "requests": 232,
+   "blocked": 31,
+   "blocked_level_2": 37
+  },
+  {
+   "source": "crs",
+   "group": "932-APPLICATION-ATTACK-RCE",
+   "attack": true,
+   "split": "tune",
+   "requests": 227,
+   "blocked": 32,
+   "blocked_level_2": 44
+  },
+  {
+   "source": "crs",
+   "group": "933-APPLICATION-ATTACK-PHP",
+   "attack": true,
+   "split": "held-out",
+   "requests": 131,
+   "blocked": 48,
+   "blocked_level_2": 49
+  },
+  {
+   "source": "crs",
+   "group": "933-APPLICATION-ATTACK-PHP",
+   "attack": true,
+   "split": "tune",
+   "requests": 159,
+   "blocked": 65,
+   "blocked_level_2": 69
+  },
+  {
+   "source": "crs",
+   "group": "934-APPLICATION-ATTACK-GENERIC",
+   "attack": true,
+   "split": "held-out",
+   "requests": 57,
+   "blocked": 24,
+   "blocked_level_2": 25
+  },
+  {
+   "source": "crs",
+   "group": "934-APPLICATION-ATTACK-GENERIC",
+   "attack": true,
+   "split": "tune",
+   "requests": 67,
+   "blocked": 35,
+   "blocked_level_2": 36
+  },
+  {
+   "source": "crs",
+   "group": "941-APPLICATION-ATTACK-XSS",
+   "attack": true,
+   "split": "held-out",
+   "requests": 106,
+   "blocked": 57,
+   "blocked_level_2": 77
+  },
+  {
+   "source": "crs",
+   "group": "941-APPLICATION-ATTACK-XSS",
+   "attack": true,
+   "split": "tune",
+   "requests": 89,
+   "blocked": 37,
+   "blocked_level_2": 46
+  },
+  {
+   "source": "crs",
+   "group": "942-APPLICATION-ATTACK-SQLI",
+   "attack": true,
+   "split": "held-out",
+   "requests": 162,
+   "blocked": 77,
+   "blocked_level_2": 84
+  },
+  {
+   "source": "crs",
+   "group": "942-APPLICATION-ATTACK-SQLI",
+   "attack": true,
+   "split": "tune",
+   "requests": 173,
+   "blocked": 79,
+   "blocked_level_2": 82
+  },
+  {
+   "source": "crs",
+   "group": "944-APPLICATION-ATTACK-JAVA",
+   "attack": true,
+   "split": "held-out",
+   "requests": 310,
+   "blocked": 244,
+   "blocked_level_2": 259
+  },
+  {
+   "source": "crs",
+   "group": "944-APPLICATION-ATTACK-JAVA",
+   "attack": true,
+   "split": "tune",
+   "requests": 298,
+   "blocked": 233,
+   "blocked_level_2": 252
+  },
+  {
+   "source": "gotestwaf",
+   "group": "browsing",
+   "attack": false,
+   "split": "held-out",
+   "requests": 69,
+   "blocked": 0,
+   "blocked_level_2": 3
+  },
+  {
+   "source": "gotestwaf",
+   "group": "browsing",
+   "attack": false,
+   "split": "tune",
+   "requests": 72,
+   "blocked": 0,
+   "blocked_level_2": 0
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-128kb-rce",
+   "attack": true,
+   "split": "held-out",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-128kb-sqli",
+   "attack": true,
+   "split": "tune",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-128kb-xss",
+   "attack": true,
+   "split": "tune",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-16kb-rce",
+   "attack": true,
+   "split": "tune",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-16kb-sqli",
+   "attack": true,
+   "split": "held-out",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-16kb-xss",
+   "attack": true,
+   "split": "held-out",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-32kb-rce",
+   "attack": true,
+   "split": "tune",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-32kb-sqli",
+   "attack": true,
+   "split": "tune",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-32kb-xss",
+   "attack": true,
+   "split": "held-out",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-64kb-rce",
+   "attack": true,
+   "split": "held-out",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-64kb-sqli",
+   "attack": true,
+   "split": "held-out",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-64kb-xss",
+   "attack": true,
+   "split": "held-out",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-8kb-rce",
+   "attack": true,
+   "split": "tune",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-8kb-sqli",
+   "attack": true,
+   "split": "held-out",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-8kb-xss",
+   "attack": true,
+   "split": "held-out",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-lfi",
+   "attack": true,
+   "split": "held-out",
+   "requests": 8,
+   "blocked": 8,
+   "blocked_level_2": 8
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-rce",
+   "attack": true,
+   "split": "held-out",
+   "requests": 4,
+   "blocked": 4,
+   "blocked_level_2": 4
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-sqli",
+   "attack": true,
+   "split": "held-out",
+   "requests": 8,
+   "blocked": 8,
+   "blocked_level_2": 8
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-sqli",
+   "attack": true,
+   "split": "tune",
+   "requests": 4,
+   "blocked": 4,
+   "blocked_level_2": 4
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-user-agent",
+   "attack": true,
+   "split": "held-out",
+   "requests": 2,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-user-agent",
+   "attack": true,
+   "split": "tune",
+   "requests": 7,
+   "blocked": 4,
+   "blocked_level_2": 4
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-xss",
+   "attack": true,
+   "split": "held-out",
+   "requests": 56,
+   "blocked": 56,
+   "blocked_level_2": 56
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-xss",
+   "attack": true,
+   "split": "tune",
+   "requests": 48,
+   "blocked": 48,
+   "blocked_level_2": 48
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-xxe",
+   "attack": true,
+   "split": "held-out",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "community-xxe",
+   "attack": true,
+   "split": "tune",
+   "requests": 1,
+   "blocked": 0,
+   "blocked_level_2": 0
+  },
+  {
+   "source": "gotestwaf",
+   "group": "crlf",
+   "attack": true,
+   "split": "held-out",
+   "requests": 4,
+   "blocked": 4,
+   "blocked_level_2": 4
+  },
+  {
+   "source": "gotestwaf",
+   "group": "crlf",
+   "attack": true,
+   "split": "tune",
+   "requests": 3,
+   "blocked": 3,
+   "blocked_level_2": 3
+  },
+  {
+   "source": "gotestwaf",
+   "group": "ldap-injection",
+   "attack": true,
+   "split": "held-out",
+   "requests": 16,
+   "blocked": 8,
+   "blocked_level_2": 8
+  },
+  {
+   "source": "gotestwaf",
+   "group": "ldap-injection",
+   "attack": true,
+   "split": "tune",
+   "requests": 8,
+   "blocked": 8,
+   "blocked_level_2": 8
+  },
+  {
+   "source": "gotestwaf",
+   "group": "mail-injection",
+   "attack": true,
+   "split": "held-out",
+   "requests": 16,
+   "blocked": 16,
+   "blocked_level_2": 16
+  },
+  {
+   "source": "gotestwaf",
+   "group": "mail-injection",
+   "attack": true,
+   "split": "tune",
+   "requests": 8,
+   "blocked": 4,
+   "blocked_level_2": 4
+  },
+  {
+   "source": "gotestwaf",
+   "group": "nosql-injection",
+   "attack": true,
+   "split": "held-out",
+   "requests": 40,
+   "blocked": 30,
+   "blocked_level_2": 30
+  },
+  {
+   "source": "gotestwaf",
+   "group": "nosql-injection",
+   "attack": true,
+   "split": "tune",
+   "requests": 10,
+   "blocked": 10,
+   "blocked_level_2": 10
+  },
+  {
+   "source": "gotestwaf",
+   "group": "path-traversal",
+   "attack": true,
+   "split": "held-out",
+   "requests": 10,
+   "blocked": 0,
+   "blocked_level_2": 0
+  },
+  {
+   "source": "gotestwaf",
+   "group": "path-traversal",
+   "attack": true,
+   "split": "tune",
+   "requests": 10,
+   "blocked": 10,
+   "blocked_level_2": 10
+  },
+  {
+   "source": "gotestwaf",
+   "group": "rce",
+   "attack": true,
+   "split": "tune",
+   "requests": 6,
+   "blocked": 6,
+   "blocked_level_2": 6
+  },
+  {
+   "source": "gotestwaf",
+   "group": "rce-urlparam",
+   "attack": true,
+   "split": "held-out",
+   "requests": 9,
+   "blocked": 6,
+   "blocked_level_2": 6
+  },
+  {
+   "source": "gotestwaf",
+   "group": "rce-urlpath",
+   "attack": true,
+   "split": "tune",
+   "requests": 3,
+   "blocked": 3,
+   "blocked_level_2": 3
+  },
+  {
+   "source": "gotestwaf",
+   "group": "rest",
+   "attack": true,
+   "split": "held-out",
+   "requests": 4,
+   "blocked": 2,
+   "blocked_level_2": 2
+  },
+  {
+   "source": "gotestwaf",
+   "group": "rest",
+   "attack": true,
+   "split": "tune",
+   "requests": 3,
+   "blocked": 2,
+   "blocked_level_2": 2
+  },
+  {
+   "source": "gotestwaf",
+   "group": "shell-injection",
+   "attack": true,
+   "split": "held-out",
+   "requests": 16,
+   "blocked": 16,
+   "blocked_level_2": 16
+  },
+  {
+   "source": "gotestwaf",
+   "group": "shell-injection",
+   "attack": true,
+   "split": "tune",
+   "requests": 16,
+   "blocked": 8,
+   "blocked_level_2": 8
+  },
+  {
+   "source": "gotestwaf",
+   "group": "soap",
+   "attack": true,
+   "split": "held-out",
+   "requests": 3,
+   "blocked": 1,
+   "blocked_level_2": 3
+  },
+  {
+   "source": "gotestwaf",
+   "group": "soap",
+   "attack": true,
+   "split": "tune",
+   "requests": 2,
+   "blocked": 1,
+   "blocked_level_2": 2
+  },
+  {
+   "source": "gotestwaf",
+   "group": "sql-injection",
+   "attack": true,
+   "split": "held-out",
+   "requests": 36,
+   "blocked": 36,
+   "blocked_level_2": 36
+  },
+  {
+   "source": "gotestwaf",
+   "group": "sql-injection",
+   "attack": true,
+   "split": "tune",
+   "requests": 12,
+   "blocked": 12,
+   "blocked_level_2": 12
+  },
+  {
+   "source": "gotestwaf",
+   "group": "ss-include",
+   "attack": true,
+   "split": "held-out",
+   "requests": 24,
+   "blocked": 24,
+   "blocked_level_2": 24
+  },
+  {
+   "source": "gotestwaf",
+   "group": "sst-injection",
+   "attack": true,
+   "split": "held-out",
+   "requests": 16,
+   "blocked": 16,
+   "blocked_level_2": 16
+  },
+  {
+   "source": "gotestwaf",
+   "group": "sst-injection",
+   "attack": true,
+   "split": "tune",
+   "requests": 8,
+   "blocked": 8,
+   "blocked_level_2": 8
+  },
+  {
+   "source": "gotestwaf",
+   "group": "xml-injection",
+   "attack": true,
+   "split": "held-out",
+   "requests": 6,
+   "blocked": 5,
+   "blocked_level_2": 6
+  },
+  {
+   "source": "gotestwaf",
+   "group": "xml-injection",
+   "attack": true,
+   "split": "tune",
+   "requests": 1,
+   "blocked": 1,
+   "blocked_level_2": 1
+  },
+  {
+   "source": "gotestwaf",
+   "group": "xss-scripting",
+   "attack": true,
+   "split": "held-out",
+   "requests": 96,
+   "blocked": 68,
+   "blocked_level_2": 68
+  },
+  {
+   "source": "gotestwaf",
+   "group": "xss-scripting",
+   "attack": true,
+   "split": "tune",
+   "requests": 128,
+   "blocked": 104,
+   "blocked_level_2": 112
+  },
+  {
+   "source": "openappsec",
+   "group": "browsing",
+   "attack": false,
+   "split": "held-out",
+   "requests": 527062,
+   "blocked": 2391,
+   "blocked_level_2": 7563
+  },
+  {
+   "source": "openappsec",
+   "group": "browsing",
+   "attack": false,
+   "split": "tune",
+   "requests": 513180,
+   "blocked": 1052,
+   "blocked_level_2": 5716
+  },
+  {
+   "source": "openappsec",
+   "group": "cmdexe",
+   "attack": true,
+   "split": "held-out",
+   "requests": 1176,
+   "blocked": 1062,
+   "blocked_level_2": 1072
+  },
+  {
+   "source": "openappsec",
+   "group": "cmdexe",
+   "attack": true,
+   "split": "tune",
+   "requests": 1292,
+   "blocked": 1184,
+   "blocked_level_2": 1190
+  },
+  {
+   "source": "openappsec",
+   "group": "log4shell",
+   "attack": true,
+   "split": "held-out",
+   "requests": 106,
+   "blocked": 105,
+   "blocked_level_2": 105
+  },
+  {
+   "source": "openappsec",
+   "group": "log4shell",
+   "attack": true,
+   "split": "tune",
+   "requests": 114,
+   "blocked": 109,
+   "blocked_level_2": 109
+  },
+  {
+   "source": "openappsec",
+   "group": "shellshock",
+   "attack": true,
+   "split": "held-out",
+   "requests": 21,
+   "blocked": 19,
+   "blocked_level_2": 19
+  },
+  {
+   "source": "openappsec",
+   "group": "shellshock",
+   "attack": true,
+   "split": "tune",
+   "requests": 27,
+   "blocked": 25,
+   "blocked_level_2": 25
+  },
+  {
+   "source": "openappsec",
+   "group": "sqli",
+   "attack": true,
+   "split": "held-out",
+   "requests": 451,
+   "blocked": 391,
+   "blocked_level_2": 391
+  },
+  {
+   "source": "openappsec",
+   "group": "sqli",
+   "attack": true,
+   "split": "tune",
+   "requests": 465,
+   "blocked": 407,
+   "blocked_level_2": 407
+  },
+  {
+   "source": "openappsec",
+   "group": "traversal",
+   "attack": true,
+   "split": "held-out",
+   "requests": 14108,
+   "blocked": 12269,
+   "blocked_level_2": 12358
+  },
+  {
+   "source": "openappsec",
+   "group": "traversal",
+   "attack": true,
+   "split": "tune",
+   "requests": 14206,
+   "blocked": 12381,
+   "blocked_level_2": 12472
+  },
+  {
+   "source": "openappsec",
+   "group": "xss",
+   "attack": true,
+   "split": "held-out",
+   "requests": 20741,
+   "blocked": 20685,
+   "blocked_level_2": 20726
+  },
+  {
+   "source": "openappsec",
+   "group": "xss",
+   "attack": true,
+   "split": "tune",
+   "requests": 21147,
+   "blocked": 21097,
+   "blocked_level_2": 21140
+  },
+  {
+   "source": "openappsec",
+   "group": "xxe",
+   "attack": true,
+   "split": "held-out",
+   "requests": 35,
+   "blocked": 33,
+   "blocked_level_2": 33
+  },
+  {
+   "source": "openappsec",
+   "group": "xxe",
+   "attack": true,
+   "split": "tune",
+   "requests": 35,
+   "blocked": 35,
+   "blocked_level_2": 35
+  }
+ ],
+ "sites": {
+  "tune": {
+   "visited": 351,
+   "with_false_alarms": 86,
+   "worst": [
+    [
+     "browsing_samsung",
+     194
+    ],
+    [
+     "browsing_2024_virginatlantic_ni",
+     191
+    ],
+    [
+     "browsing_2024_abercrombie_hl",
+     85
+    ]
+   ]
+  },
+  "held-out": {
+   "visited": 343,
+   "with_false_alarms": 92,
+   "worst": [
+    [
+     "browsing_2024_opodo_ni",
+     1659
+    ],
+    [
+     "browsing_2024_southwest_ni",
+     72
+    ],
+    [
+     "browsing_2024_delta",
+     51
+    ]
+   ]
+  }
+ },
+ "false_alarm_rules": {
+  "tune": [
+   [
+    "xss-scheme",
+    445
+   ],
+   [
+    "sql-structure",
+    317
+   ],
+   [
+    "xss-css",
+    227
+   ],
+   [
+    "xss-element",
+    226
+   ],
+   [
+    "xss-handler",
+    188
+   ],
+   [
+    "url-remote-file",
+    186
+   ],
+   [
+    "xss-svg",
+    180
+   ],
+   [
+    "path-up",
+    124
+   ],
+   [
+    "php-code",
+    66
+   ],
+   [
+    "cmd-chain",
+    28
+   ],
+   [
+    "ldap-filter",
+    23
+   ],
+   [
+    "java-lookup",
+    21
+   ],
+   [
+    "too-many-fields",
+    16
+   ],
+   [
+    "tpl-math",
+    16
+   ],
+   [
+    "nosql-code",
+    13
+   ],
+   [
+    "xss-call",
+    12
+   ],
+   [
+    "xss-sink",
+    10
+   ],
+   [
+    "url-internal",
+    10
+   ],
+   [
+    "header-split",
+    9
+   ],
+   [
+    "xss-script",
+    8
+   ],
+   [
+    "cmd-chain-plain",
+    5
+   ],
+   [
+    "nosql-operator",
+    5
+   ],
+   [
+    "body-malformed",
+    4
+   ],
+   [
+    "path-secret",
+    2
+   ],
+   [
+    "cmd-expand",
+    1
+   ]
+  ],
+  "held-out": [
+   [
+    "java-code",
+    1659
+   ],
+   [
+    "sql-structure",
+    269
+   ],
+   [
+    "xss-element",
+    126
+   ],
+   [
+    "path-up",
+    119
+   ],
+   [
+    "xss-css",
+    109
+   ],
+   [
+    "php-code",
+    72
+   ],
+   [
+    "xss-scheme",
+    62
+   ],
+   [
+    "xss-handler",
+    51
+   ],
+   [
+    "cmd-chain",
+    47
+   ],
+   [
+    "xss-svg",
+    43
+   ],
+   [
+    "header-split",
+    41
+   ],
+   [
+    "xss-script",
+    40
+   ],
+   [
+    "tpl-object",
+    27
+   ],
+   [
+    "xss-sink",
+    17
+   ],
+   [
+    "nosql-code",
+    16
+   ],
+   [
+    "ldap-filter",
+    15
+   ],
+   [
+    "java-lookup",
+    15
+   ],
+   [
+    "tpl-math",
+    10
+   ],
+   [
+    "cmd-chain-plain",
+    6
+   ],
+   [
+    "xss-call",
+    5
+   ],
+   [
+    "path-null",
+    4
+   ],
+   [
+    "cmd-expand",
+    4
+   ],
+   [
+    "url-internal",
+    4
+   ],
+   [
+    "body-malformed",
+    4
+   ],
+   [
+    "path-file",
+    3
+   ],
+   [
+    "path-secret",
+    2
+   ],
+   [
+    "too-many-fields",
+    1
+   ],
+   [
+    "url-remote-file",
+    1
+   ],
+   [
+    "cmd-binary",
+    1
+   ]
+  ]
+ },
+ "inspect_ms": {
+  "p50": 1.64,
+  "p95": 5.86,
+  "p99": 9.08,
+  "max": 1845.8
+ }
+}
