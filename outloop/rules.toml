@@ -1,0 +1,335 @@
+# Each rule adds its score to the request. The request is blocked when the sum reaches the threshold (5 by default).
+# Scores follow the OWASP Core Rule Set: 5 critical, 4 error, 3 warning, 2 notice.
+#
+#   in      path, query, body, cookie, header, filename, name. "values" means all of them except name.
+#   view    text (decoded), path (slashes unified), shell (quotes and escapes removed)
+#   level   1 always on. 2 stricter, may need exclusions.
+#   plain   true when the pattern can match letters and digits alone. Other rules skip such values, for speed.
+# Patterns are RE2: they run in linear time, so no input can make them hang.
+
+[[rule]]
+id = "xss-script"
+group = "xss"
+score = 5
+in = ["values", "name"]
+pattern = '''(?i)<[\s/]*(?:[\w-]+:)?script[\s/>:]|<[\s/]*script$'''
+about = "Opens a script element"
+
+[[rule]]
+id = "xss-handler"
+group = "xss"
+score = 5
+in = ["values", "name"]
+pattern = '''(?is)<[a-z!/?][^>]*?[\s/"'\x60]on[a-z]{3,24}[\s]{0,20}=|["'\x60][\s/]*(?:[a-z-]+\s*=\s*\S+\s+)*on[a-z]{4,24}\s{0,20}=\s*[^\s=]|^\s*on[a-z]{4,24}\s{0,20}=\s*["\x27]?\s*[\w.]+\s*[(\x60=]'''
+about = "Adds an event handler such as onerror"
+
+[[rule]]
+id = "xss-scheme"
+group = "xss"
+score = 5
+in = ["values"]
+pattern = '''(?i)(?:j\s*a\s*v\s*a|v\s*b|live)\s*s\s*c\s*r\s*i\s*p\s*t\s*:\s*(?:(?:[^v\s<>]|v[^o\s])[^\s<>]*?[(\x60=\[/]|void[^<>]*?[;,|&+]\s*(?:alert|confirm|prompt|eval|fetch|document|window|location|top|self|settimeout|import)\W|[(\x60\[/])|(?:=|url\()\s*["']?\s*data:[^,]{0,60}(?:html|svg|xml|javascript)'''
+about = "Runs code from a javascript: or data: address"
+
+[[rule]]
+id = "xss-element"
+group = "xss"
+score = 5
+in = ["values"]
+pattern = '''(?i)<\s*(?:iframe|object|embed|applet|base|meta|frameset|portal)[\s/][^>]*?(?:src|srcdoc|data|href|content|code|http-equiv)\s*='''
+about = "Embeds foreign content"
+
+[[rule]]
+id = "xss-sink"
+group = "xss"
+score = 5
+in = ["values"]
+pattern = '''(?i)\b(?:document|window|self|top|parent|frames|globalthis|this)\s*(?:\.|\[)\s*["'\x60(]*\s*(?:cookie|domain|write(?:ln)?|eval|alert|localstorage|constructor|atob|vulnerable)\b|\b(?:document|window|self|top|parent)\s*\.\s*location\s*(?:=|\(|\[|\.\s*(?:href|hash|assign|replace|search)\s*[=(])|(?:\]|\))\s*\[\s*["'][a-z"'+\s]{3,40}["']\s*\]\s*\('''
+about = "Reaches for the page through script"
+
+[[rule]]
+id = "xss-call"
+group = "xss"
+score = 5
+in = ["values", "name"]
+pattern = '''(?i)(?:["'\x60]\s*[-+*/;,)|&^%]+|^|[;{}(=>])\s*(?:top\W{0,3}|window\W{0,3})?(?:alert|confirm|prompt|eval|settimeout|setinterval|atob|fetch|importscripts|importscripts)\s*(?:\(|\x60|\?\.\()[^)]*?(?:[)\x60]|$)'''
+about = "Calls a script function after leaving a string"
+
+[[rule]]
+id = "xss-css"
+group = "xss"
+score = 5
+in = ["values"]
+pattern = '''(?i)<\s*(?:style|link)[\s/>]|<[^>]+style\s*=[^>]*(?:expression\s*\(|behaviou?r\s*:|javascript:|url\(\s*["']?(?:javascript|data|https?):|position\s*:\s*(?:fixed|absolute))|-moz-binding|@import\s+["'u]'''
+about = "Injects style that can run or load code"
+
+[[rule]]
+id = "xss-svg"
+group = "xss"
+score = 5
+in = ["values"]
+pattern = '''(?is)<\s*(?:svg|math|xss|template|marquee|details|isindex|video|audio|img|input|select|textarea|keygen|body|html|bgsound|a)\b[^>]*?(?:xlink:href|href|src|action|formaction|from|to|values)\s*=\s*["']?\s*(?:javascript|data|vbscript|livescript|jar|feed|mhtml)'''
+about = "Hides script in an element's address"
+
+[[rule]]
+id = "path-up"
+group = "path"
+score = 5
+in = ["values"]
+view = "path"
+pattern = '''(?:^|[/;=\s"'])\.{2,3}(?:;[^/]{0,20})?/+(?:\.{2,3}/|[\w.%-])|/\.{2}(?:$|[;?#/])'''
+about = "Climbs out of the folder with ../"
+
+[[rule]]
+id = "path-file"
+group = "path"
+score = 5
+in = ["values"]
+view = "path"
+pattern = '''(?i)(?:^|[/\s"'=:@<(])(?:etc/+(?:\./+)*(?:passwd|shadow|group|hosts|sudoers|crontab|fstab|issue|motd|profile|resolv|sub[ug]id|ssh/|mysql|my\.cnf|apache2?/|httpd/|nginx/|php)|var/+(?:log|run|spool)/+\w|proc/+(?:self|\d+|version|cmdline)(?:/|$|\s)|(?:windows|winnt)/+(?:win\.ini|system32/+(?:drivers|cmd|config|inetsrv)|repair)|boot\.ini|win\.ini|web\.config|wp-config\.php|\.htpasswd|\.git/+(?:config|head)|\.ssh/|id_rsa|\.aws/credentials|web-inf/)'''
+about = "Names a system or secret file"
+
+[[rule]]
+id = "path-secret"
+group = "path"
+score = 5
+in = ["path"]
+view = "path"
+pattern = '''(?i)/\.(?:env|git|svn|hg|bzr|aws|azure|ssh|docker|kube|npmrc|pypirc|netrc|htaccess|htpasswd|ds_store|vscode|idea|bash\w*|zsh\w*|profile|config|claude|cursor|aiignore|gnupg|terraform)(?:[./_-]|$)|\.(?:bak|old|swp|sql|orig)(?:\.\w+)?$'''
+about = "Asks for a file that should never be served"
+
+[[rule]]
+id = "path-wrapper"
+group = "path"
+score = 5
+in = ["values"]
+pattern = '''(?i)\b(?:php|phar|zip|zlib|glob|expect|ogg|rar|compress\.\w+)://|\bfile://|\bdata:(?:text/[a-z-]+|application/x-[a-z-]+)?;base64,|\bjar:(?:https?|file):'''
+about = "Opens a file through a stream wrapper"
+
+[[rule]]
+id = "path-null"
+group = "path"
+score = 5
+in = ["path", "query", "filename", "header", "cookie"]
+pattern = '''(?:\.\w{1,5}|/[\w-]+|\.\.)\x00'''
+about = "Contains a null byte"
+
+[[rule]]
+id = "cmd-chain"
+group = "command"
+score = 5
+in = ["values", "name"]
+view = "shell"
+pattern = '''(?i)(?:[;|&\x60]|\$\(|%0a|^\s*\$\()\s*(?:[\w./-]*/)?(?:(?-i:ls|id|nc|sh|ksh|dig|awk|sed|cat|pwd)|whoami|uname|wget|curl|ncat|netcat|bash|zsh|dash|python[\d.]*|perl|ruby|php|node|ping|nslookup|sleep|chmod|chown|ifconfig|ipconfig|netstat|systeminfo|tasklist|tftp|telnet|xxd|base64|printenv|busybox|crontab|useradd|passwd|powershell|cmd|certutil|bitsadmin|mshta|regsvr32|rundll32|wmic|nohup|xterm|socat|getent)(?:\.exe)?(?:\s*$|\s*[;|)\x60]|\s*&&|\s+[-/~$.*\w"'&>|<])|\n\s*(?:[\w./-]*/)?(?:(?-i:ls|id|nc|sh|ksh|dig|awk|sed|cat|pwd)|whoami|uname|wget|curl|ncat|netcat|bash|zsh|dash|python[\d.]*|perl|ruby|php|node|ping|nslookup|sleep|chmod|chown|ifconfig|ipconfig|netstat|systeminfo|tasklist|tftp|telnet|xxd|base64|printenv|busybox|crontab|useradd|passwd|powershell|cmd|certutil|bitsadmin|mshta|regsvr32|rundll32|wmic|nohup|xterm|socat|getent)\s+(?:-\w|\.{1,2}/|[/~$*"'|>]|https?:|\d+\.\d+)'''
+about = "Chains a shell command"
+
+[[rule]]
+id = "cmd-chain-plain"
+group = "command"
+score = 5
+in = ["values"]
+view = "shell"
+pattern = '''(?i)(?:[;|&\n\x60]|\$\()\s*(?:echo|head|tail|type|find|sort|kill|touch|dir|net|set|env|ps|rm|cp|mv|ln|host|date|time|who|which|exec|eval|source|export|read|test|ip)\s+(?:-\w|[/~$*]|[a-z]:/?(?:\s|$|\w)|\.{1,2}/|\w+[=/>|]|\S+\.\w{2,4}\s*(?:$|[;|&>])|user\b|\d+\s*$)'''
+about = "Chains a shell command that is also an English word"
+
+[[rule]]
+id = "cmd-binary"
+group = "command"
+score = 5
+in = ["query", "body", "cookie", "header", "filename"]
+view = "shell"
+pattern = '''(?i)(?:^|[\s;|&(<>=:\x60])/(?:usr/(?:local/)?)?s?bin/(?:[a-z][\w.-]{0,20}|[?*\[]+)|/dev/(?:tcp|udp)/|/\?{2,}/[?*\w]+|/[?\w]*\?{2,}[?\w]*/[\w]*\?+\w*|\bcmd(?:\.exe)?\s+/[ckr]\b|\bpowershell(?:\.exe)?\s+[-/](?:e|enc|c|nop|w|ep|ex)|\biex\s*[(\s]\s*(?:new-object|\$)|\bnc(?:at)?\s+-\w*[elp]|\bbash\s+-[ci]\b|\bpython[\d.]*\s+-c\b'''
+about = "Names a program by its full path or with its switches"
+
+[[rule]]
+id = "cmd-expand"
+group = "command"
+score = 5
+in = ["values", "name"]
+pattern = '''\$\{?IFS|\(\)\s*\{\s*(?::|_|\w+)\s*;?\s*\}?\s*;|\$\((?:cat|ls|id|whoami|uname|pwd|wget|curl|nc|bash|sh|python|perl|ping|nslookup|echo|printf|sleep|touch|rm|chmod)(?:\s[^()]*)?\)|\$\{[A-Z_]{2,20}:\d+:\d+\}|<\(\s*(?:cat|ls|id|whoami|uname|pwd|wget|curl|nc|bash|sh|python|perl|ping|nslookup|echo|printf|sleep|touch|rm|chmod)\s|\{(?:cat|ls|whoami|uname|pwd|wget|curl|nc|bash|sh|python|perl|ping|nslookup|echo|printf|sleep|touch|rm|chmod),[^{}\s]{1,100}\}'''
+about = "Uses shell expansion"
+
+[[rule]]
+id = "tpl-math"
+group = "template"
+score = 5
+in = ["values"]
+pattern = '''(?:\{\{|\$\{|#\{|\*\{|@\{|<%=?|\{%|@\(|\[\[\s*\$?\{)=?\s*["'(\[]*\d+['")\]]*\s*[*+/-]\s*["'(\[]*\d+'''
+about = "Makes a template calculate"
+
+[[rule]]
+id = "tpl-object"
+group = "template"
+score = 5
+in = ["values"]
+pattern = '''(?is)(?:\{\{|\{%|\$\{|#\{|\*\{|<%=?|<#|@\(|#set\s*\()[^\n]{0,80}?(?:__\w+__|\bconfig\b|\bself\b|\brequest\b|constructor|\.getclass|runtime|processbuilder|\bimport\b|\bexec\b|system\s*\(|popen|_self|\bcycler\b|\bjoiner\b|lipsum|url_for|freemarker|t\(java|\bopen\s*\(|\bdump\s*\(|\bassign\b|file\.)'''
+about = "Reaches into a template engine"
+
+[[rule]]
+id = "java-lookup"
+group = "code"
+score = 5
+in = ["values", "name"]
+pattern = '''(?i)\$\{[\w:${}-]{0,40}\$\{\s*(?:[a-z]{2,12}|:)?:|\$\{\s*(?:date|web|bundle|docker|k8s|lower|upper|:)?:|\$\{\s*(?:jndi|env|sys|java|ctx|main|log4j)\s*:|\bjndi:(?:ldaps?|rmi|dns|iiop|nis|corba|https?)'''
+about = "Triggers a Log4j lookup"
+
+[[rule]]
+id = "java-code"
+group = "code"
+score = 5
+in = ["values", "name"]
+pattern = '''(?i)\bjava\.(?:runtime|processbuilder|lang\.(?:runtime|processbuilder|system|class|thread)|io\.|net\.|util\.scanner)|\bjavax?\.(?:naming|script|el)\b|getruntime\s*\(|\bprocessbuilder\b|clonetransformer|\bunmarshaller\b|@java\.|#_memberaccess|\bognl\.|\bclass\.(?:module|classloader)|^\s*ro0ab|\borg\.(?:apache\.(?:commons|struts|catalina)|springframework)\.'''
+about = "Reaches into the Java runtime"
+plain = true
+
+[[rule]]
+id = "php-code"
+group = "code"
+score = 5
+in = ["values", "name"]
+pattern = '''(?i)<\?(?:php\b|=|\s*(?:echo|system|eval|include|require|print|\$)|\s*$)|[\[{]/?php[\]}]|\b(?:system|exec|assert)\(\s*["'$)\w]|\b(?:shell_exec|passthru|proc_open|popen|pcntl_exec|phpinfo|call_user_func|create_function|file_get_contents|file_put_contents|base64_decode|str_rot13|gzinflate|move_uploaded_file)\s*\(\s*["'$)\w]|\$\{\s*@|\$_(?:get|post|request|cookie|server|files|session)\b|\b[oc]:\d+:"[\w\\]+":\d+:\{'''
+about = "Contains PHP code or a serialised object"
+plain = true
+
+[[rule]]
+id = "node-code"
+group = "code"
+score = 5
+in = ["values", "name"]
+pattern = '''(?i)\brequire\s*\(\s*["'\x60](?:child_process|fs|os|net|http|vm)|\bchild_process\b|process\s*(?:\.|\[\s*["']?)\s*(?:mainmodule|binding|env|exit)|__proto__|constructor\s*(?:\.|\[\s*["']?)\s*(?:prototype|constructor)|_\$\$nd_func\$\$_'''
+about = "Reaches into Node.js or an object's prototype"
+
+[[rule]]
+id = "py-code"
+group = "code"
+score = 5
+in = ["values", "name"]
+pattern = '''(?i)__import__\s*\(|\bos\.(?:system|popen|exec\w*)\s*\(|\bsubprocess\.\w+\s*\(|__(?:globals|builtins|subclasses|class|mro|bases)__|!!python/|\bopen\s*\(\s*["'][^"']+["']\s*\)\s*\.read'''
+about = "Contains Python code"
+
+[[rule]]
+id = "xml-entity"
+group = "xml"
+score = 5
+in = ["values"]
+pattern = '''(?is)<!\s*(?:entity|doctype)\b[^>]*?(?:\bsystem\b|\bpublic\b|\[|%)|<\s*xs:(?:include|import)\b|<\s*xi:include|<\?xml-stylesheet|xmlns:xi\s*='''
+about = "Defines an XML entity or includes a file"
+
+[[rule]]
+id = "ssi"
+group = "code"
+score = 5
+in = ["values", "name"]
+pattern = '''(?i)<!--\s*#\s*(?:exec|include|echo|printenv|config|set|fsize)|<\s*esi:'''
+about = "Uses a server-side include"
+
+[[rule]]
+id = "ldap-filter"
+group = "ldap"
+score = 5
+in = ["values", "name"]
+pattern = '''(?i)\)\s*\(\s*[|&!]?\s*\(?\s*[a-z][\w-]{2,40}\s*(?:=|~=|>=|<=)|\(\s*[|&!]\s*\(\s*[a-z][\w-]{1,40}\s*=|\*\s*\)\s*\(\s*(?:[|&!]\s*\(|[a-z][\w-]{2,}\s*=)|^\s*\*\s*\)+\s*(?:$|\()|\)\s*\(\s*\|\s*\(\s*[a-z]'''
+about = "Changes an LDAP filter"
+
+[[rule]]
+id = "nosql-operator"
+group = "nosql"
+score = 5
+in = ["name"]
+pattern = '''(?i)(?:^|[\[.])\$(?:ne|gt|gte|lt|lte|in|nin|eq|or|nor|regex|where|exists|expr|func|function|elemmatch)\]?$'''
+about = "Sends a database operator as a field name"
+
+[[rule]]
+id = "nosql-code"
+group = "nosql"
+score = 5
+in = ["values"]
+pattern = '''(?i)["']\$(?:where|ne|gt|gte|lt|lte|nin|regex|exists|expr|func)["']\s*:|[{,]\s*\$(?:where|ne|gt|gte|lt|lte|nin|regex)\s*:\s*["'{\[\d]|["']\s*(?:\|\||&&)\s*(?:["']?\w+["']?\s*={1,3}\s*["'\w]|this\b|\d+\s*//)|\bthis\.\w+\s*(?:==|!=|\.match|\.length)|\bdb\.\w+\.(?:find|insert|drop|remove|update|count|aggregate)\w*\s*\(|["'];\s*(?:return\b|while\s*\(|sleep\s*\(|var\s+\w+\s*=\s*new\s+date)|\bsleep\s*\(\s*\d{3,}\s*\)|new\s+date\(\);\s*do\s*\{|\bwhile\s*\(\s*(?:true|1|!\s*[+\w!]+)\s*\)'''
+about = "Contains a NoSQL query or its script"
+
+[[rule]]
+id = "header-split"
+group = "protocol"
+score = 5
+in = ["path", "query", "header", "cookie", "filename"]
+pattern = '''(?i)[\r\n\x{560a}\x{560d}]+[\s]*(?:(?:content-(?:length|type|location|disposition)|set-cookie|location|transfer-encoding|refresh|host|x-[\w-]+|(?:b?cc|to|from|subject|reply-to))\s*:|http/\d)|[\r\n\x{560a}\x{560d}]+\s*<'''
+about = "Splits a header or an email with a line break"
+
+[[rule]]
+id = "mail-command"
+group = "protocol"
+score = 5
+in = ["values"]
+pattern = '''(?i)[\r\n]+\s*(?:v\d{3}\s+(?:capability|fetch|create|delete|logout|select)|mail from:|rcpt to:|quit\s*$|bcc:|cc:)'''
+about = "Talks to a mail server through a form"
+
+[[rule]]
+id = "scanner"
+group = "scanner"
+score = 5
+in = ["header"]
+only = "user-agent"
+pattern = '''(?i)\b(?:sqlmap|nikto|nmap|acunetix|nessus|openvas|nuclei|dirbuster|gobuster|feroxbuster|ffuf|wfuzz|wpscan|masscan|zgrab|hydra|havij|w3af|arachni|netsparker|jaeles|commix|xsstrike|joomscan|whatweb|burpcollaborator|brutus|cgichk|dirb|fimap|paros|sqlninja|webinspect|zmeu)\b'''
+about = "Comes from an attack scanner"
+
+[[rule]]
+id = "path-up-single"
+group = "path"
+score = 5
+level = 2
+in = ["query", "body", "cookie", "filename"]
+view = "path"
+pattern = '''\.\./'''
+about = "Contains ../ anywhere"
+
+[[rule]]
+id = "xss-any-tag"
+group = "xss"
+score = 5
+level = 2
+in = ["values", "name"]
+pattern = '''(?i)<\s*/?[a-z][\w:-]*(?:\s[^>]*|/)?>|<\s*[a-z][\w:-]*[\s/]+[\w:-]+\s*='''
+about = "Contains any HTML element"
+
+[[rule]]
+id = "cmd-any"
+group = "command"
+score = 5
+level = 2
+in = ["values"]
+view = "shell"
+pattern = '''(?i)^\s*(?:ifconfig|ipconfig|netstat|whoami|uname|systeminfo)\b|^\s*(?:cat|ls|wget|curl|nc|bash|sh|ping|nslookup|chmod|rm|uname|ifconfig|netstat|powershell|cmd)\s+(?:-|/|http|\.)'''
+about = "Looks like a command line"
+
+[[rule]]
+id = "cmd-powershell"
+group = "command"
+score = 5
+in = ["values", "name"]
+view = "shell"
+pattern = '''(?i)\b(?:invoke-(?:webrequest|expression|command|restmethod|item|wmimethod)|start-(?:process|bitstransfer|job)|new-object|get-(?:content|childitem|process|wmiobject|command)|(?:(?:set|add)-content|remove-item|out-file)\s+\S|downloadstring|frombase64string)\b|[;|&(]\s*(?:iwr|iex|gci|gcm|irm)\s+\S'''
+about = "Calls a PowerShell command"
+
+[[rule]]
+id = "url-internal"
+group = "ssrf"
+score = 5
+in = ["query", "body", "cookie"]
+pattern = '''(?i)\b(?:https?|ftp|gopher|dict|ldaps?|tftp|sftp)(?::|%3a)//(?:[^/@\s]*@)?(?:127\.|10\.\d|169\.254\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|0x[0-9a-f]{8}|0+\.|\d{8,10}(?:[/:?]|$)|localhost\b|\[(?:::|f[cde])|metadata\.google|instance-data|[\w.-]*\.(?:internal|localhost)\b)|\b(?:gopher|dict)://'''
+about = "Points the server at itself or at an internal address"
+
+[[rule]]
+id = "url-remote-file"
+group = "ssrf"
+score = 5
+in = ["query", "body"]
+pattern = '''(?i)^\s*(?:https?|ftps?|file)://(?:\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-f:]+\])|^\s*(?:https?|ftps?)://[^\s?]+\.(?:(?:txt|sh|ps1)\??|(?:php|jsp|asp|cgi)\?)\s*$'''
+about = "Names a script on another server"
+
+[[rule]]
+id = "upload-script"
+group = "upload"
+score = 5
+in = ["filename", "header"]
+pattern = '''(?i)^[^/\s]{1,200}\.(?:php\d?|phtml|phps|pht|phar|jspx?|aspx?|ashx|cgi|htaccess|user\.ini)(?:$|[\s.;])'''
+about = "Uploads a file that the web server could run"
