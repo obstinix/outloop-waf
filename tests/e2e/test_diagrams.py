@@ -54,6 +54,14 @@ def test_hovering_explains_a_node(page):
     assert page.locator(".diagram-info-source").inner_text() == "api/waf/engine.py"
 
 
+def test_scrolling_under_a_resting_mouse_keeps_the_explanation(page):
+    page.locator("#panel-overview [data-node=engine]").hover()
+    page.locator("#panel-overview [data-node=redis]").focus()
+    page.evaluate("scrollBy(0, 60)")
+    page.wait_for_timeout(300)
+    assert page.locator(".diagram-info-title").inner_text() == "Upstash Redis"
+
+
 @pytest.mark.parametrize("kind,end", [("clean", "allowed"), ("attack", "event")])
 def test_a_request_travels_to_its_outcome(open_page, kind, end):
     page = open_page("/", reduced_motion="reduce")

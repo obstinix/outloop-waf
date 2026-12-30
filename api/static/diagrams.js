@@ -180,6 +180,10 @@
     return d;
   }
 
+  // Where the mouse was at the previous event anywhere on the page
+  let mousePosition = "";
+  document.addEventListener("pointermove", (event) => { mousePosition = `${event.clientX},${event.clientY}`; });
+
   function draw(name, { title, size, groups, nodes, edges }, explain) {
     const root = svg("svg", { viewBox: `0 0 ${size[0]} ${size[1]}`, class: "diagram", role: "group", "aria-label": `${title} diagram` });
     root.append(svg("defs", {}, ["", "pass", "block", "optional"].map((kind) => svg("marker", {
@@ -212,7 +216,7 @@
       const show = () => explain(heading, about, file);
       group.addEventListener("pointermove", (event) => {
         // Scrolling moves boxes under a resting mouse. That must not replace what keyboard focus shows.
-        if (event.movementX || event.movementY) show();
+        if (`${event.clientX},${event.clientY}` !== mousePosition) show();
       });
       group.addEventListener("focus", show);
       group.addEventListener("click", show);
