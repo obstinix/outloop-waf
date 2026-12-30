@@ -11,7 +11,7 @@ from fastapi.responses import StreamingResponse
 from api.routes.health import get_engine
 from api.waf.engine import WAFEngine
 
-router = APIRouter(prefix="/api", tags=["Events"])
+router = APIRouter(prefix="/api", tags=["Threat stream"])
 
 EXAMPLE_STREAM = """data: {"type":"connected"}
 

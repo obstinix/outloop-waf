@@ -49,7 +49,8 @@ request that matches a rule gets a `403`. Its body names the rule only on
 **Rate limits** for each IP address: 20 requests a second and 300 a minute, then
 `429`. Admin routes are not rate limited.
 
-**Admin routes** need the `X-Admin-Key` header. Press *Authorize* to set it.
+**Admin routes** need the `X-Admin-Key` header. In Swagger UI, press *Authorize*
+to set it for all requests.
 """
 
 app = FastAPI(
@@ -61,11 +62,11 @@ app = FastAPI(
     redoc_url=None,
     openapi_url="/api/openapi.json",
     openapi_tags=[
-        {"name": "Health", "description": "Service status, for people and for monitors."},
-        {"name": "Secure", "description": "Endpoints for trying the firewall."},
-        {"name": "Events", "description": "The live threat stream."},
-        {"name": "Metrics", "description": "Prometheus metrics."},
-        {"name": "Admin", "description": "Blocklist, statistics and rules. Needs the `X-Admin-Key` header."},
+        {"name": "Sandbox", "description": "Send text through the firewall and see the verdict."},
+        {"name": "Threat stream", "description": "Follow blocked requests as they happen."},
+        {"name": "Admin", "description": "Manage the blocklist and read the rules. Needs the admin key."},
+        {"name": "Health", "description": "Status for monitors and load balancers."},
+        {"name": "Metrics", "description": "Numbers for Prometheus."},
         {"name": "Gravity", "description": "Standard physics."},
     ],
     generate_unique_id_function=lambda route: route.name,
@@ -91,7 +92,7 @@ app.add_middleware(WAFMiddleware, engine=waf_engine)
 
 # Route registration
 app.include_router(health.router, prefix="/api", tags=["Health"])
-app.include_router(secure.router, prefix="/api", tags=["Secure"])
+app.include_router(secure.router, prefix="/api", tags=["Sandbox"])
 app.include_router(gravity.router, prefix="/api", tags=["Gravity"])
 app.include_router(admin.router)
 app.include_router(events.router)

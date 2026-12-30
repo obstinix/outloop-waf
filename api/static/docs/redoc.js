@@ -1,8 +1,13 @@
 /* Starts ReDoc with the dashboard's colours, read from the variables in style.css. */
+if (!window.Redoc) {
+  document.querySelector(".docs-message").textContent = "The API reference could not be loaded. Reload the page to try again.";
+  throw new Error("ReDoc did not load");
+}
+
 const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 Redoc.init("/api/openapi.json", {
-  scrollYOffset: 52,
+  scrollYOffset: 56,
   hideDownloadButton: true,
   expandResponses: "200",
   theme: {
@@ -25,12 +30,12 @@ Redoc.init("/api/openapi.json", {
     typography: {
       fontSize: "14px",
       fontFamily: token("--font-sans"),
-      headings: { fontFamily: token("--font-mono"), fontWeight: "500" },
+      headings: { fontFamily: token("--font-sans"), fontWeight: "600" },
       code: { fontFamily: token("--font-mono"), color: token("--gray-50"), backgroundColor: token("--gray-750") },
       links: { color: token("--color-accent-text"), visited: token("--color-accent-text"), hover: token("--gray-50") }
     },
-    sidebar: { backgroundColor: token("--gray-900"), textColor: token("--gray-300"), activeTextColor: token("--gray-50") },
-    rightPanel: { backgroundColor: token("--gray-900") },
-    codeBlock: { backgroundColor: token("--gray-950") }
+    sidebar: { backgroundColor: token("--gray-950"), textColor: token("--gray-300"), activeTextColor: token("--gray-50") },
+    rightPanel: { backgroundColor: token("--gray-950"), textColor: token("--gray-100") },
+    codeBlock: { backgroundColor: token("--gray-900") }
   }
 }, document.getElementById("redoc"));

@@ -3,36 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="API documentation for OUTLOOP WAF.">
+  <meta name="description" content="API reference for OUTLOOP WAF: every endpoint, its answers and examples.">
   <meta name="theme-color" content="#07070a">
-  <title>API reference (Swagger UI) // OUTLOOP WAF</title>
+  <title>API reference (Swagger UI): OUTLOOP WAF</title>
   <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/static/brand/favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preload" href="/static/vendor/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/vendor/swagger-ui/swagger-ui.css">
+  <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/docs/docs.css">
+  <script defer src="/static/site.js"></script>
   <script defer src="/static/vendor/swagger-ui/swagger-ui-bundle.js"></script>
   <script defer src="/static/docs/swagger.js"></script>
 </head>
 <body class="docs-page">
-  <header>
-    <div class="nav-wrapper">
-      <a href="/" class="brand">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <path class="mark-shield" d="M20 4.4 16 3 5 7v8.5C5 22 9.6 26.6 16 29c6.4-2.4 11-7 11-13.5v-3"/>
-          <path class="mark-loop" pathLength="1" d="M16 11a5 5 0 1 0 5 5c0-4.5 1.8-7.6 5.5-10.5"/>
-        </svg>
-        <span>OUTLOOP WAF</span>
-      </a>
-      <nav aria-label="Documentation">
-        <ul class="docs-links">
-          <li><a href="/">← Dashboard</a></li>
-          <li><a href="/api/docs" class="active" aria-current="page">Swagger UI</a></li>
-          <li><a href="/api/redoc">ReDoc</a></li>
-        </ul>
+
+  <!-- include partials/header.html -->
+
+  <div id="main"><!-- Swagger UI adds its own <main> -->
+    <div class="docs-head">
+      <h1>API reference</h1>
+      <p>Open an endpoint and press Execute to send a real request to this server.</p>
+      <nav class="docs-switch" aria-label="Documentation viewer">
+      <a href="/api/docs" aria-current="page">Swagger UI</a>
+      <a href="/api/redoc">ReDoc</a>
+        <a href="/api/openapi.json">openapi.json</a>
       </nav>
     </div>
-  </header>
-  <main id="swagger-ui"><p class="docs-loading">Loading the API reference...</p></main>
+    <div id="swagger-ui"><p class="docs-message" role="status">Loading the API reference</p></div>
+  </div>
+
+  <!-- include partials/footer.html -->
 </body>
 </html>

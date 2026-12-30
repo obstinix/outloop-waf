@@ -1,47 +1,31 @@
-/* ── API DOCUMENTATION ─────────────────────────────────────────────
-   Puts Swagger UI and ReDoc in the dashboard theme. Loaded after style.css
-   and after swagger-ui.css, and uses the variables from style.css. */
+/* ── API REFERENCE ─────────────────────────────────────────────────
+   Puts Swagger UI and ReDoc in the dashboard theme. Loaded after style.css,
+   whose variables it uses. */
 
-:root {
-  /* The accent is too dark for small text on these backgrounds */
-  --color-accent-text: #a5a7fb;
+.docs-head { padding-block: var(--space-12) var(--space-6); }
+.docs-head p { margin-top: var(--space-2); }
+.docs-switch { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-6); border-bottom: 1px solid var(--gray-700); }
+.docs-switch a {
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-size: 0.875rem;
+  transition: color var(--fast), border-color var(--fast);
 }
-
-.docs-page {
-  padding-top: 52px;
-  padding-bottom: 0;
-}
-
-.docs-links {
-  display: flex;
-  gap: var(--space-6);
-  list-style: none;
-}
-.docs-links a {
-  padding: var(--space-1) 0;
-  border-bottom: 1px solid transparent;
-  font-size: 0.8125rem;
-  color: var(--gray-300);
-}
-.docs-links a:hover,
-.docs-links a.active { color: var(--gray-50); }
-.docs-links a.active { border-bottom-color: var(--color-accent); }
-
-.docs-loading {
-  padding: var(--space-16) var(--space-6);
-  text-align: center;
-  font-family: var(--font-mono);
-}
-
-@media (max-width: 480px) {
-  .docs-page .brand span { display: none; }
-  .docs-links { gap: var(--space-4); }
-}
+.docs-switch a:hover { color: var(--gray-50); border-bottom-color: var(--gray-500); }
+.docs-switch a[aria-current] { color: var(--gray-50); border-bottom-color: var(--color-accent); }
+.docs-message { padding: var(--space-16) 0; }
+#swagger-ui, #redoc { padding-bottom: var(--space-16); }
 
 /* ── Swagger UI ─────────────────────────────────────────────────── */
 
-/* The dashboard styles bare <section> elements */
-.swagger-ui section { padding: 0; border: 0; }
+.swagger-ui .wrapper { max-width: none; padding: 0; }
+.swagger-ui { font-size: 0.9375rem; }
+.swagger-ui p, .swagger-ui li { max-width: 80ch; }
+.swagger-ui .markdown p, .swagger-ui .renderedMarkdown p { margin-inline: 0; }
+.swagger-ui .scheme-container { margin: 0 0 var(--space-6); background: none; border-top: 0; }
+.swagger-ui .opblock-tag { padding-inline: 0; }
+.swagger-ui .opblock-tag small { padding-inline: var(--space-4); font-size: 0.9375rem; }
 
 .swagger-ui,
 .swagger-ui .info .title,
@@ -66,13 +50,16 @@
 .swagger-ui .json-schema-2020-12-accordion { background: none; }
 .swagger-ui .json-schema-2020-12-keyword--description { color: var(--gray-300); }
 .swagger-ui .json-schema-2020-12__title,
-.swagger-ui .info .title,
-.swagger-ui .opblock-tag,
 .swagger-ui .parameter__name,
+.swagger-ui .json-schema-2020-12-property .json-schema-2020-12__title {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--gray-50);
+}
 .swagger-ui .opblock .opblock-section-header h4,
 .swagger-ui .opblock .opblock-section-header > label,
 .swagger-ui .dialog-ux .modal-ux-header h3 {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   color: var(--gray-50);
 }
 .swagger-ui .json-schema-2020-12 { background-color: var(--gray-950); }
@@ -82,10 +69,10 @@
 .swagger-ui .model-toggle, .swagger-ui .prop-type, .swagger-ui .prop-format { color: var(--color-accent-text); }
 .swagger-ui .json-schema-2020-12__constraint { background-color: var(--gray-700); color: var(--gray-100); }
 
-.swagger-ui .info { margin: var(--space-8) 0; }
-.swagger-ui .info .title { font-weight: 600; }
-.swagger-ui .info .title small { background-color: var(--gray-700); border-radius: var(--radius-sm); }
-.swagger-ui .info .title small.version-stamp { background-color: var(--color-accent); }
+.swagger-ui .info { margin: var(--space-6) 0; }
+/* The page has its own heading */
+.swagger-ui .info .title, .swagger-ui .info .link { display: none; }
+.swagger-ui .opblock-tag { font-family: var(--font-sans); font-size: 1.25rem; font-weight: 600; color: var(--gray-50); }
 .swagger-ui .info a, .swagger-ui .info .base-url, .swagger-ui a.nostyle.link, .swagger-ui .markdown a { color: var(--color-accent-text); }
 
 .swagger-ui .markdown code, .swagger-ui .renderedMarkdown code {
@@ -96,12 +83,7 @@
   font-family: var(--font-mono);
 }
 
-.swagger-ui .scheme-container {
-  padding: var(--space-4) 0;
-  background-color: var(--gray-900);
-  border-block: 1px solid var(--gray-700);
-  box-shadow: none;
-}
+.swagger-ui .scheme-container { padding: 0 0 var(--space-4); border-bottom: 1px solid var(--gray-700); box-shadow: none; }
 
 .swagger-ui .opblock-tag { border-bottom-color: var(--gray-700); }
 .swagger-ui .opblock-tag:hover { background-color: var(--gray-900); }
@@ -112,8 +94,13 @@
   border-radius: var(--radius-md);
   background-color: var(--gray-900);
   box-shadow: none;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 200ms ease;
 }
-.swagger-ui .opblock .opblock-summary { border-color: var(--gray-700); }
+.swagger-ui .opblock:hover, .swagger-ui .opblock:focus-within { border-color: var(--gray-600); }
+.swagger-ui .opblock .opblock-summary { border-color: var(--gray-700); transition: background-color var(--fast); }
+.swagger-ui .opblock .opblock-summary:hover { background-color: var(--gray-800); }
 .swagger-ui .opblock .opblock-summary-path,
 .swagger-ui .opblock .opblock-summary-path a { color: var(--gray-50); font-family: var(--font-mono); font-weight: 500; }
 .swagger-ui .opblock .opblock-summary-method {
@@ -127,7 +114,7 @@
 .swagger-ui .opblock.opblock-post .opblock-summary-method { background-color: var(--color-accent-bg); color: var(--color-accent-text); }
 .swagger-ui .opblock.opblock-delete .opblock-summary-method { background-color: var(--color-red-bg); color: var(--color-red); }
 .swagger-ui .opblock .opblock-section-header { background-color: var(--gray-800); box-shadow: none; border-block: 1px solid var(--gray-700); }
-.swagger-ui .opblock .tab-header .tab-item.active h4 span::after { background-color: var(--color-accent); }
+.swagger-ui .opblock .tab-header .tab-item.active h4 span::after { display: none; }
 .swagger-ui table thead tr td, .swagger-ui table thead tr th { border-bottom-color: var(--gray-700); }
 .swagger-ui .parameter__name.required::after, .swagger-ui .parameter__name.required span { color: var(--color-red); }
 
@@ -153,11 +140,13 @@
   border-radius: var(--radius-sm);
   background-color: var(--gray-800);
   color: var(--gray-100);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-weight: 500;
   box-shadow: none;
+  transition: background-color var(--fast), border-color var(--fast);
 }
-.swagger-ui .btn:hover { background-color: var(--gray-750); box-shadow: none; }
+.swagger-ui .btn:hover { background-color: var(--gray-700); border-color: var(--gray-500); box-shadow: none; }
+.swagger-ui .btn:active { transform: translateY(1px); }
 .swagger-ui .btn.execute { background-color: var(--color-accent); border-color: var(--color-accent); color: #fff; }
 .swagger-ui .btn.authorize { border-color: var(--color-green); color: var(--color-green); background: none; }
 .swagger-ui .btn.cancel { border-color: var(--color-red); color: var(--color-red); background: none; }
@@ -188,16 +177,23 @@
 .swagger-ui .errors-wrapper { background-color: var(--color-red-bg); border-color: var(--color-red); }
 .swagger-ui .opblock-summary-control:focus-visible, .swagger-ui button:focus-visible { outline: 2px solid var(--color-focus); }
 
-.swagger-ui svg.arrow, .swagger-ui svg.locked, .swagger-ui svg.unlocked { fill: var(--gray-300) !important; }
+.swagger-ui .opblock-control-arrow, .swagger-ui .expand-operation, .swagger-ui .authorization__btn, .swagger-ui .models-control { color: var(--gray-300); }
 .swagger-ui .headers-wrapper td, .swagger-ui .headers-wrapper th, .swagger-ui .header-col { color: var(--gray-300) !important; }
 .swagger-ui .response-control-media-type__title, .swagger-ui .response__extension { color: var(--gray-300); }
 
 /* ── ReDoc ──────────────────────────────────────────────────────── */
 
-#redoc section { padding: 0; border: 0; }
-#redoc { background-color: var(--gray-950); }
 #redoc h1, #redoc h2, #redoc h3, #redoc h5 { color: var(--gray-50); }
 #redoc [role="search"] input { color: var(--gray-50); }
+/* The page has its own heading */
+#redoc .api-info > h1:first-child { display: none; }
+/* The round menu button on small screens */
+#redoc .redoc-wrap > div:nth-child(2) {
+  border: 1px solid var(--gray-600);
+  background-color: var(--gray-800);
+  box-shadow: none;
+}
+#redoc .redoc-wrap > div:nth-child(2) svg { color: var(--gray-50); }
 #redoc h5 span { color: var(--gray-300); }
 #redoc p, #redoc ul { margin-bottom: var(--space-3); }
 #redoc .react-tabs__tab {
