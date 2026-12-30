@@ -1376,55 +1376,101 @@ header {
   align-items: center;
 }
 
-.svg-container {
+.diagrams {
   width: 100%;
-  max-width: 760px;
-  height: auto;
 }
 
-.svg-node-rect {
+.diagram-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--gray-700);
+}
+.diagram-tab {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--gray-400);
+  cursor: pointer;
+}
+.diagram-tab:hover { color: var(--gray-100); }
+.diagram-tab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent);
+  color: var(--gray-50);
+}
+
+.diagram-actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.diagram-scroll { overflow-x: auto; }
+.diagram {
+  display: block;
+  width: 100%;
+  min-width: 660px; /* narrower than this the text is too small: scroll instead */
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.diagram text { font-family: var(--font-mono); }
+.diagram-group { fill: none; stroke: var(--gray-600); stroke-dasharray: 4 4; }
+.diagram-group-label { fill: var(--gray-400); font-size: 9.5px; letter-spacing: 0.08em; }
+.diagram-title { fill: var(--gray-50); font-size: 12px; font-weight: 600; }
+.diagram-line { fill: var(--gray-300); font-size: 10.5px; }
+
+.diagram-node { cursor: help; outline: none; }
+.diagram-node rect {
   fill: var(--gray-950);
-  stroke: var(--gray-700);
-  stroke-width: 1.5;
-  transition: stroke 0.15s ease, fill 0.15s ease;
-}
-
-.svg-node-rect:hover {
-  stroke: var(--color-accent);
-}
-
-.svg-text-title {
-  fill: var(--gray-50);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.svg-text-body {
-  fill: var(--gray-300);
-  font-family: var(--font-sans);
-  font-size: 10px;
-}
-
-.svg-text-dim {
-  fill: var(--gray-500);
-  font-family: var(--font-mono);
-  font-size: 9px;
-}
-
-.svg-flow-path {
-  fill: none;
-  stroke: var(--gray-700);
+  stroke: var(--gray-600);
   stroke-width: 1.2;
+  transition: stroke 0.15s ease;
 }
+.diagram-node.pass rect { stroke: var(--color-green); }
+.diagram-node.block rect { stroke: var(--color-red); }
+.diagram-node.optional rect { stroke-dasharray: 5 4; }
+.diagram-node:hover rect,
+.diagram-node.visited rect { stroke: var(--color-accent); stroke-width: 2; }
+.diagram-node:focus-visible rect { stroke: var(--color-focus); stroke-width: 2.5; }
+[data-request="attack"] .diagram-node.block.visited rect { stroke: var(--color-red); }
+[data-request="clean"] .diagram-node.pass.visited rect { stroke: var(--color-green); }
 
-.svg-flow-path.pass {
-  stroke: var(--color-green);
-}
+.diagram-edge { fill: none; stroke: var(--gray-500); stroke-width: 1.4; }
+.diagram-edge.pass { stroke: var(--color-green); }
+.diagram-edge.block { stroke: var(--color-red); }
+.diagram-edge.optional { stroke-dasharray: 5 4; }
+.diagram-edge.visited { stroke-width: 2.4; }
+.diagram-arrow { fill: var(--gray-500); }
+.diagram-arrow.pass { fill: var(--color-green); }
+.diagram-arrow.block { fill: var(--color-red); }
+.diagram-edge-label { fill: var(--gray-300); font-size: 10px; }
+.diagram-edge-label.pass { fill: var(--color-green); }
+.diagram-edge-label.block { fill: var(--color-red); }
 
-.svg-flow-path.block {
-  stroke: var(--color-red);
+.diagram-dot { fill: var(--color-green); opacity: 0; transition: opacity 0.2s ease; }
+.diagram-dot.attack { fill: var(--color-red); }
+.diagram-dot.moving { opacity: 1; }
+
+.diagram-info {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-4);
+  min-height: 92px;
+  align-content: start;
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid var(--gray-700);
+  border-radius: var(--radius-md);
+  background-color: var(--gray-950);
 }
+.diagram-info-title { font-family: var(--font-mono); font-weight: 600; color: var(--gray-50); }
+.diagram-info-source { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-green); }
+.diagram-info-text { grid-column: 1 / -1; max-width: 75ch; }
 
 .architecture-callout-grid {
   display: grid;
@@ -1774,6 +1820,10 @@ footer {
   }
   .architecture-svg-wrapper {
     padding: var(--space-4);
+  }
+  .diagram-info {
+    grid-template-columns: 1fr;
+    min-height: 168px;
   }
   /* Wide tables scroll inside their own box, never the page */
   .soc-table-wrapper,

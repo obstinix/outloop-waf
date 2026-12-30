@@ -40,6 +40,7 @@
   <script defer src="/static/vendor/gsap/ScrollTrigger.min.js"></script>
   <script defer src="/static/terminal.js"></script>
   <script defer src="/static/app.js"></script>
+  <script defer src="/static/diagrams.js"></script>
 </head>
 <body>
 
@@ -116,7 +117,7 @@
           <span class="hero-eyebrow">&gt; Enterprise Perimeter Protection</span>
           <h1 class="hero-title">Zero Trust Request<br>Security at the Edge</h1>
           <p class="hero-desc">
-            OUTLOOP WAF acts as an edge proxy gateway, inspecting HTTP packets in real-time. Detects SQLi, XSS, SSRF, and injection attacks before they reach downstream servers.
+            OUTLOOP WAF runs as middleware in front of a FastAPI app and inspects each HTTP request. It detects SQLi, XSS, SSRF and injection attacks before they reach a route.
           </p>
           <div class="hero-actions-row">
             <a href="#playground" class="btn btn-primary">Open Sandbox</a>
@@ -252,7 +253,7 @@
               </div>
               <div class="timeline-step" id="step-decoder">
                 <div class="timeline-node">2</div>
-                <div class="timeline-label">Multi-Decoder</div>
+                <div class="timeline-label">URL Decoder</div>
               </div>
               <div class="timeline-step" id="step-match">
                 <div class="timeline-node">3</div>
@@ -429,79 +430,52 @@
     <section id="pipeline" data-reveal>
       <div style="margin-bottom: var(--space-6);">
         <h2 class="font-mono" style="font-size:1.25rem; text-transform:uppercase; margin-bottom:var(--space-1);">Request Validation Pipeline</h2>
-        <p style="color:var(--gray-400); max-width:600px;">Request lifecycle architecture from boundary connection to downstream controller invocation.</p>
+        <p style="color:var(--gray-400); max-width:600px;">What happens to a request, which part does it, and where the code is.</p>
       </div>
 
       <div class="architecture-svg-wrapper">
-        <div class="svg-container">
-          <svg viewBox="0 0 700 500" fill="none" stroke-linecap="round" stroke-linejoin="round" style="width:100%; height:auto;">
-            <defs>
-              <marker id="svg-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--gray-700)"/>
-              </marker>
-              <marker id="svg-arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-green)"/>
-              </marker>
-              <marker id="svg-arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-red)"/>
-              </marker>
-            </defs>
-
-            <!-- Outer request -->
-            <text x="350" y="25" text-anchor="middle" fill="var(--gray-50)" font-family="var(--font-mono)" font-size="11" font-weight="600" letter-spacing="1">CLIENT INBOUND CONNECTION</text>
-            <line x1="350" y1="35" x2="350" y2="70" stroke="var(--gray-700)" stroke-width="1.2" stroke-dasharray="2 2" marker-end="url(#svg-arrow)" />
-
-            <!-- Edge Middleware node -->
-            <rect x="220" y="70" width="260" height="90" rx="6" class="svg-node-rect" />
-            <text x="350" y="92" text-anchor="middle" class="svg-text-title">EDGE MIDDLEWARE LAYER</text>
-            <text x="245" y="118" class="svg-text-body">● rate_limit_evaluator</text>
-            <text x="245" y="138" class="svg-text-body">● blocklist_perimeter_check</text>
-            <text x="385" y="118" class="svg-text-dim">[Cheapest gate first]</text>
-
-            <line x1="350" y1="160" x2="350" y2="195" stroke="var(--gray-700)" stroke-width="1.2" marker-end="url(#svg-arrow)" />
-
-            <!-- WAF Core signature engine -->
-            <rect x="220" y="195" width="260" height="90" rx="6" class="svg-node-rect" />
-            <text x="350" y="217" text-anchor="middle" class="svg-text-title">WAF ASSESSMENT ENGINE</text>
-            <text x="245" y="243" class="svg-text-body">● multi_pass_url_decoder</text>
-            <text x="245" y="263" class="svg-text-body">● regex_signature_evaluator</text>
-            <text x="385" y="243" class="svg-text-dim">[Assessment Engine]</text>
-
-            <!-- Split branches path -->
-            <!-- Blocked -->
-            <path d="M 310 285 C 310 320, 190 320, 190 355" class="svg-flow-path block" marker-end="url(#svg-arrow-red)" />
-            <text x="200" y="320" fill="var(--color-red)" font-family="var(--font-mono)" font-size="9">Threat Verified (403)</text>
-
-            <!-- Passed -->
-            <path d="M 390 285 C 390 320, 510 320, 510 355" class="svg-flow-path pass" marker-end="url(#svg-arrow-green)" />
-            <text x="440" y="320" fill="var(--color-green)" font-family="var(--font-mono)" font-size="9">Assessment Clean (200)</text>
-
-            <!-- Block Response Panel -->
-            <rect x="90" y="355" width="200" height="90" rx="6" style="fill:var(--gray-950); stroke:var(--color-red-border); stroke-width:1.2;" />
-            <text x="190" y="378" text-anchor="middle" fill="var(--color-red)" font-family="var(--font-mono)" font-size="11" font-weight="600">BLOCK PIPELINE</text>
-            <text x="115" y="405" class="svg-text-body">● HTTP 403 Forbidden</text>
-            <text x="115" y="423" class="svg-text-body">● Emit threat events log</text>
-
-            <!-- Allow Downstream Panel -->
-            <rect x="410" y="355" width="200" height="90" rx="6" style="fill:var(--gray-950); stroke:var(--color-green-border); stroke-width:1.2;" />
-            <text x="510" y="378" text-anchor="middle" fill="var(--color-green)" font-family="var(--font-mono)" font-size="11" font-weight="600">FORWARD PIPELINE</text>
-            <text x="435" y="405" class="svg-text-body">● Invoke FastAPI route</text>
-            <text x="435" y="423" class="svg-text-body">● Append verification header</text>
-          </svg>
+        <div id="architecture-diagrams" class="diagrams">
+          <div role="tablist" class="diagram-tabs" aria-label="Diagrams">
+            <button type="button" role="tab" class="diagram-tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-diagram="overview">System overview</button>
+            <button type="button" role="tab" class="diagram-tab" id="tab-lifecycle" aria-controls="panel-lifecycle" aria-selected="false" data-diagram="lifecycle">Request lifecycle</button>
+            <button type="button" role="tab" class="diagram-tab" id="tab-feed" aria-controls="panel-feed" aria-selected="false" data-diagram="feed">Live threat feed</button>
+            <button type="button" role="tab" class="diagram-tab" id="tab-deployment" aria-controls="panel-deployment" aria-selected="false" data-diagram="deployment">Deployment</button>
+          </div>
+          <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+            <div class="diagram-scroll"></div>
+          </div>
+          <div role="tabpanel" id="panel-lifecycle" aria-labelledby="tab-lifecycle" hidden>
+            <div class="diagram-actions">
+              <button type="button" class="btn btn-secondary" data-send="clean">Send clean</button>
+              <button type="button" class="btn btn-danger" data-send="attack">Send attack</button>
+            </div>
+            <div class="diagram-scroll"></div>
+          </div>
+          <div role="tabpanel" id="panel-feed" aria-labelledby="tab-feed" hidden>
+            <div class="diagram-scroll"></div>
+          </div>
+          <div role="tabpanel" id="panel-deployment" aria-labelledby="tab-deployment" hidden>
+            <div class="diagram-scroll"></div>
+          </div>
+          <div class="diagram-info" role="status">
+            <span class="diagram-info-title"></span>
+            <code class="diagram-info-source"></code>
+            <p class="diagram-info-text"></p>
+          </div>
         </div>
 
         <div class="architecture-callout-grid">
           <div class="callout-card">
             <h4 class="callout-title">Uptime tracking</h4>
-            <p class="callout-desc">Telemetry logs monitor core engines uptime indicators continuously.</p>
+            <p class="callout-desc">The health endpoint reports uptime, request counters and rule totals.</p>
           </div>
           <div class="callout-card">
-            <h4 class="callout-title">Multi-Decoding</h4>
-            <p class="callout-desc">Decodes base64, hex, and double URL obfuscation to catch evasion bypasses.</p>
+            <h4 class="callout-title">URL Decoding</h4>
+            <p class="callout-desc">Removes up to three layers of URL encoding, then checks the decoded and the raw text.</p>
           </div>
           <div class="callout-card">
             <h4 class="callout-title">SSE Event Stream</h4>
-            <p class="callout-desc">Real-time exploits are pushed immediately to listening dashboard clients.</p>
+            <p class="callout-desc">Each blocked request is pushed to the dashboards connected to the same server process.</p>
           </div>
         </div>
       </div>
@@ -588,7 +562,7 @@
         <div class="footer-brand">
           <img src="/static/brand/logo-dark.svg" alt="OUTLOOP WAF" class="footer-logo" width="103" height="24">
           <span>MIT License &copy; 2026 obstinix</span>
-          <span>Python FastAPI core proxy. Compiled serverless edge routes.</span>
+          <span>FastAPI middleware. Runs on Vercel or Docker.</span>
         </div>
         <div class="footer-links">
           <div class="footer-col">
