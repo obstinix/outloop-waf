@@ -17,8 +17,7 @@ const WAF_STATE = {
   threatStream: [],
   allRules: [],
   filteredRules: [],
-  adminKeyConfigured: false,
-  isBooted: false
+  adminKeyConfigured: false
 };
 
 // Preset Attack Payloads by Category
@@ -135,80 +134,68 @@ const WAF_API = {
   }
 };
 
-// ── 1. BOOT LOADER SEQUENCE ──────────────────────────────────────────
-async function runBootSequence() {
-  const steps = [
-    { id: "health", label: "Pinging WAF core service...", success: "OK", error: "FAILED" },
-    { id: "version", label: "Loading system firmware and version config...", success: "OK", error: "FAILED" },
-    { id: "rules", label: "Loading active signature rules (57 rules mounted)...", success: "OK", error: "FAILED" },
-    { id: "connect", label: "Connecting to real-time threat stream...", success: "OK", error: "FAILED" }
-  ];
+// ── 1. BOOT SEQUENCE ─────────────────────────────────────────────────
+// The boot screen is a CSS animation over a page that is already working, so
+// nothing here waits for it and it ends even if every request below fails.
+function initBootScreen() {
+  const loader = document.getElementById("boot-loader");
+  const root = document.documentElement;
+  if (root.classList.contains("booted")) return;
 
-  const feed = document.getElementById("boot-lines");
-  if (!feed) return;
-
-  for (let i = 0; i < steps.length; i++) {
-    const step = steps[i];
-    const row = document.createElement("div");
-    row.className = "boot-row";
-    row.innerHTML = `<span>${step.label}</span><span class="boot-line-status" id="boot-status-${step.id}">[WAIT]</span>`;
-    feed.appendChild(row);
-    
-    // Animate item entry
-    if (canAnimate()) {
-      gsap.to(row, { opacity: 1, y: 0, duration: 0.2 });
-    } else {
-      row.style.opacity = "1";
-      row.style.transform = "none";
-    }
-
-    let stepSuccess = true;
-    try {
-      if (step.id === "health") {
-        const data = await fetch("/api/health").then(res => res.json());
-        stepSuccess = (data.status === "healthy");
-      } else if (step.id === "version") {
-        const data = await fetch("/api/version").then(res => res.json());
-        document.getElementById("footer-build").textContent = data.build || "terminal-ui-v2";
-        document.getElementById("footer-ver").textContent = data.version || "v1.0.0";
-      } else if (step.id === "rules") {
-        // Just verify detailed health metrics can load rules
-        await syncStatsData();
-      } else if (step.id === "connect") {
-        initThreatStreamListener();
-      }
-    } catch (e) {
-      stepSuccess = false;
-      console.error("Boot step failed:", e);
-    }
-
-    const statusSpan = document.getElementById(`boot-status-${step.id}`);
-    if (stepSuccess) {
-      statusSpan.textContent = `[${step.success}]`;
-      statusSpan.className = "boot-line-status text-green";
-    } else {
-      statusSpan.textContent = `[${step.error}]`;
-      statusSpan.className = "boot-line-status text-red";
-    }
-    
-    // Subtle delay
-    await new Promise(resolve => setTimeout(resolve, 300));
-  }
-
-  // Complete Boot
-  await new Promise(resolve => setTimeout(resolve, 400));
-  const finishBoot = () => {
-    document.getElementById("boot-loader").style.display = "none";
-    WAF_STATE.isBooted = true;
-    initDashboardAnimations();
-    // Start regular metric sync
-    startMetricSyncTimer();
+  const skip = () => {
+    root.classList.add("booted");
+    document.removeEventListener("keydown", skip);
+    document.removeEventListener("pointerdown", skip);
   };
-  if (canAnimate()) {
-    gsap.to("#boot-loader", { opacity: 0, duration: 0.4, ease: "power2.out", onComplete: finishBoot });
-  } else {
-    finishBoot();
-  }
+  document.addEventListener("keydown", skip);
+  document.addEventListener("pointerdown", skip);
+  loader.addEventListener("animationend", (event) => {
+    if (event.target === loader) skip();
+  });
+}
+
+function setBootStatus(id, ok) {
+  const status = document.getElementById(`boot-status-${id}`);
+  status.textContent = ok ? "[OK]" : "[FAILED]";
+  status.classList.add(ok ? "text-green" : "text-red");
+}
+
+async function runStartupChecks() {
+  const getJson = (url) => fetch(url).then(res => {
+    if (!res.ok) throw new Error(`${url} returned ${res.status}`);
+    return res.json();
+  });
+  const checks = {
+    health: async () => {
+      const data = await getJson("/api/health");
+      if (data.status !== "healthy") throw new Error("Service is not healthy");
+    },
+    version: async () => {
+      const data = await getJson("/api/version");
+      document.getElementById("footer-build").textContent = data.build;
+      document.getElementById("footer-ver").textContent = `v${data.version}`;
+    },
+    rules: async () => {
+      if (!await syncStatsData()) throw new Error("No engine statistics");
+    },
+    connect: initThreatStreamListener
+  };
+  await Promise.all(Object.entries(checks).map(async ([id, check]) => {
+    try {
+      await check();
+      setBootStatus(id, true);
+    } catch (err) {
+      console.error(`Startup check failed: ${id}`, err);
+      setBootStatus(id, false);
+    }
+  }));
+}
+
+function pulseBrandMark() {
+  const mark = document.getElementById("brand-mark");
+  if (mark.classList.contains("alert")) return;
+  mark.classList.add("alert");
+  setTimeout(() => mark.classList.remove("alert"), 800);
 }
 
 // ── 2. LIVE CONSOLE UTILITIES ────────────────────────────────────────
@@ -286,8 +273,6 @@ function updateHeroConsoleState() {
 
 // ── 3. METRIC COUNT-UP ANIMATION ─────────────────────────────────────
 function animateMetricCounters() {
-  if (!WAF_STATE.isBooted) return;
-
   const mapping = [
     { elId: "stat-req-val", val: WAF_STATE.stats.requestsAnalyzed, prev: WAF_STATE.previousStats?.requestsAnalyzed || 0, deltaElId: "stat-req-delta" },
     { elId: "stat-blocked-val", val: WAF_STATE.stats.blockedRequests, prev: WAF_STATE.previousStats?.blockedRequests || 0, deltaElId: "stat-blocked-delta" },
@@ -300,7 +285,7 @@ function animateMetricCounters() {
     if (!el) return;
 
     if (item.prev !== item.val && canAnimate()) {
-      gsap.fromTo({ value: item.prev }, {
+      gsap.to({ value: item.prev }, {
         value: item.val,
         duration: 1.0,
         ease: "power2.out",
@@ -340,9 +325,11 @@ function animateMetricCounters() {
 // ── 4. METRIC SYNC & DATA FETCHING ───────────────────────────────────
 async function syncStatsData() {
   try {
-    const data = await fetch('/api/health/detailed', {
+    const response = await fetch('/api/health/detailed', {
       headers: { 'X-Requested-With': 'XMLHttpRequest' }
-    }).then(res => res.json());
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
 
     if (data.components && data.components.waf_engine && data.components.waf_engine.stats) {
       const stats = data.components.waf_engine.stats;
@@ -358,13 +345,13 @@ async function syncStatsData() {
       animateMetricCounters();
       updateHeroConsoleState();
       updateBreakdownProgressBars();
+      return true;
     }
   } catch (err) {
     console.error("Failed to sync metrics:", err);
-    if (WAF_STATE.isBooted) {
-      writeToHeroConsole("[SYNC ERROR] Failed to fetch live metrics from backend.", true);
-    }
+    writeToHeroConsole("[SYNC ERROR] Failed to fetch live metrics from backend.", true);
   }
+  return false;
 }
 
 function startMetricSyncTimer() {
@@ -611,6 +598,7 @@ function initThreatStreamListener() {
     if (data.type === 'connected') return;
 
     appendLiveThreatLog(data);
+    pulseBrandMark();
   };
 
   // The server pings every 30 seconds so that a quiet stream is not mistaken for a dead one
@@ -983,7 +971,10 @@ function initMobileMenu() {
 
 window.addEventListener("DOMContentLoaded", () => {
   // Start Boot Sequence
-  setTimeout(runBootSequence, 100);
+  initBootScreen();
+  initDashboardAnimations();
+  runStartupChecks();
+  startMetricSyncTimer();
   initMobileMenu();
 
   // Set up UTC clock refresh

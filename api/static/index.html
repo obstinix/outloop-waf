@@ -6,6 +6,26 @@
   <meta name="description" content="OUTLOOP WAF — Enterprise-grade Web Application Firewall and SOC dashboard.">
   <title>OUTLOOP WAF // Security Operations Center</title>
 
+  <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/static/brand/favicon-32.png" type="image/png" sizes="32x32">
+  <meta name="theme-color" content="#07070a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="OUTLOOP WAF">
+  <meta property="og:description" content="A web application firewall with a live security dashboard, built on FastAPI.">
+  <meta property="og:url" content="https://outloop-waf.vercel.app/">
+  <meta property="og:image" content="https://outloop-waf.vercel.app/static/brand/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- The boot screen plays once per browser session. Decide before the first paint. -->
+  <script>
+    try {
+      if (sessionStorage.getItem('outloop_booted')) document.documentElement.classList.add('booted');
+      sessionStorage.setItem('outloop_booted', '1');
+    } catch (e) { /* storage blocked: the boot screen just plays again */ }
+  </script>
+
   <!-- Everything is served from this site: no CDN, no third-party fonts. -->
   <link rel="preload" href="/static/vendor/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/vendor/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -18,15 +38,24 @@
 </head>
 <body>
 
-  <!-- 1. BOOT SEQUENCE LOADER -->
+  <!-- 1. BOOT SEQUENCE LOADER: plain CSS, so it always ends by itself -->
   <div id="boot-loader" class="boot-loader">
     <div class="boot-container">
+      <svg class="boot-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path class="boot-loop" pathLength="1" d="M16 11a5 5 0 1 0 5 5c0-4.5 1.8-7.6 5.5-10.5"/>
+        <path class="boot-shield" pathLength="1" d="M16 29C9.6 26.6 5 22 5 15.5V7l11-4 4 1.4"/>
+        <path class="boot-shield" pathLength="1" d="M16 29c6.4-2.4 11-7 11-13.5v-3"/>
+        <path class="boot-scan" d="M3 0h26"/>
+      </svg>
       <div class="boot-logo-line">
         <span>OUTLOOP SECURITY ENGINE v1.0.0</span>
         <span class="pulse-dot"></span>
       </div>
       <div id="boot-lines" class="boot-console-feed">
-        <!-- Dynanmic boot stages printed here -->
+        <div class="boot-row"><span>Pinging WAF core service...</span><span class="boot-line-status" id="boot-status-health">[WAIT]</span></div>
+        <div class="boot-row"><span>Loading version config...</span><span class="boot-line-status" id="boot-status-version">[WAIT]</span></div>
+        <div class="boot-row"><span>Loading active signature rules...</span><span class="boot-line-status" id="boot-status-rules">[WAIT]</span></div>
+        <div class="boot-row"><span>Connecting to the threat stream...</span><span class="boot-line-status" id="boot-status-connect">[WAIT]</span></div>
       </div>
     </div>
   </div>
@@ -35,11 +64,11 @@
   <header>
     <div class="nav-wrapper">
       <a href="#" class="brand">
-        <span class="brand-shield">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7s0 6 8 10z"/>
-          </svg>
-        </span>
+        <svg class="brand-mark" id="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path class="mark-shield" d="M20 4.4 16 3 5 7v8.5C5 22 9.6 26.6 16 29c6.4-2.4 11-7 11-13.5v-3"/>
+          <path class="mark-loop" pathLength="1" d="M16 11a5 5 0 1 0 5 5c0-4.5 1.8-7.6 5.5-10.5"/>
+          <g class="mark-alert"><path d="M20 4.4 16 3 5 7v8.5C5 22 9.6 26.6 16 29c6.4-2.4 11-7 11-13.5v-3"/><path d="M16 11a5 5 0 1 0 5 5c0-4.5 1.8-7.6 5.5-10.5"/></g>
+        </svg>
         <span>OUTLOOP WAF</span>
       </a>
       <ul class="nav-links">
@@ -566,7 +595,7 @@
     <footer data-reveal>
       <div class="footer-grid">
         <div class="footer-brand">
-          <span class="footer-brand-title">OUTLOOP WAF</span>
+          <img src="/static/brand/logo-dark.svg" alt="OUTLOOP WAF" class="footer-logo" width="103" height="24">
           <span>MIT License &copy; 2026 obstinix</span>
           <span>Python FastAPI core proxy. Compiled serverless edge routes.</span>
         </div>

@@ -212,10 +212,44 @@ header {
   color: var(--gray-50);
 }
 
-.brand-shield {
-  color: var(--color-accent);
-  display: flex;
-  align-items: center;
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.mark-shield { stroke: var(--color-accent); }
+.mark-loop {
+  stroke: var(--gray-50);
+  stroke-dasharray: 1 1.2;
+}
+.mark-alert {
+  stroke: var(--color-red);
+  opacity: 0;
+}
+
+/* Hover: the loop runs out through the gap again */
+.brand:hover .mark-loop,
+.brand:focus-visible .mark-loop {
+  animation: draw-stroke 0.5s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* A block on the threat stream: one red pulse */
+.brand-mark.alert .mark-alert {
+  animation: mark-alert 0.8s ease-out;
+}
+
+@keyframes draw-stroke {
+  from { stroke-dashoffset: 1.1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes mark-alert {
+  0%, 100% { opacity: 0; }
+  20% { opacity: 1; }
 }
 
 .nav-links {
@@ -403,6 +437,12 @@ header {
   border: 1px solid var(--gray-700);
 }
 
+.text-green { color: var(--color-green); }
+.text-blue { color: var(--color-blue); }
+.text-yellow { color: var(--color-yellow); }
+.text-orange { color: var(--color-orange); }
+.text-red { color: var(--color-red); }
+
 /* Live dots */
 .status-dot {
   width: 6px;
@@ -515,6 +555,52 @@ header {
   align-items: center;
   justify-content: center;
   padding: var(--space-8);
+  animation: boot-out 0.2s ease-in 1.2s forwards;
+}
+
+.booted .boot-loader {
+  display: none;
+}
+
+.boot-mark {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin-bottom: var(--space-6);
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 1. the loop draws itself  2. the shield closes around it  3. one scan */
+.boot-loop,
+.boot-shield {
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.1; /* past the end, so round caps leave no dot */
+}
+.boot-loop {
+  stroke: var(--gray-50);
+  animation: draw-stroke 0.45s cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+.boot-shield {
+  stroke: var(--color-accent);
+  animation: draw-stroke 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.35s forwards;
+}
+.boot-scan {
+  stroke: var(--color-green);
+  stroke-width: 1;
+  opacity: 0;
+  animation: boot-scan 0.35s linear 0.82s;
+}
+
+@keyframes boot-scan {
+  0% { opacity: 0; transform: translateY(2px); }
+  20%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(30px); }
+}
+@keyframes boot-out {
+  to { opacity: 0; visibility: hidden; }
 }
 
 .boot-container {
@@ -547,8 +633,7 @@ header {
 .boot-row {
   display: flex;
   justify-content: space-between;
-  opacity: 0;
-  transform: translateY(4px);
+  gap: var(--space-4);
 }
 
 .boot-line-status {
@@ -1027,6 +1112,7 @@ header {
   transition: width 0.5s ease;
 }
 
+.bg-red,
 .bg-critical { background-color: var(--color-red); }
 .bg-high { background-color: var(--color-orange); }
 .bg-medium { background-color: var(--color-yellow); }
@@ -1402,10 +1488,8 @@ footer {
   gap: var(--space-1);
 }
 
-.footer-brand-title {
-  color: var(--gray-50);
-  font-weight: 600;
-  text-transform: uppercase;
+.footer-logo {
+  margin-bottom: var(--space-1);
 }
 
 .footer-links {
@@ -1594,3 +1678,14 @@ body.zero-gravity #admin { animation: zero-g-float-3 13s ease-in-out infinite al
   color: var(--color-accent);
 }
 
+/* ── 12. REDUCED MOTION ───────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .boot-loader {
+    display: none;
+  }
+}

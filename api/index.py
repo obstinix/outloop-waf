@@ -95,6 +95,12 @@ async def serve_js() -> FileResponse:
     return FileResponse(STATIC_DIR / "app.js", media_type="application/javascript")
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+async def serve_favicon() -> FileResponse:
+    """Browsers and feed readers ask for this path without reading the page."""
+    return FileResponse(STATIC_DIR / "brand" / "favicon-32.png", media_type="image/png")
+
+
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
