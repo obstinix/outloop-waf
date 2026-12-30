@@ -210,7 +210,10 @@
         class: `diagram-node ${kind}`, "data-node": id, tabindex: 0, role: "img", "aria-label": `${heading}: ${about}${file ? ` Source: ${file}` : ""}`
       }, [svg("rect", { x, y, width, height: NODE_HEIGHT, rx: 6 }), headingText, lineText]);
       const show = () => explain(heading, about, file);
-      group.addEventListener("pointerenter", show);
+      group.addEventListener("pointermove", (event) => {
+        // Scrolling moves boxes under a resting mouse. That must not replace what keyboard focus shows.
+        if (event.movementX || event.movementY) show();
+      });
       group.addEventListener("focus", show);
       group.addEventListener("click", show);
       root.append(group);

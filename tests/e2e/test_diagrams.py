@@ -48,6 +48,12 @@ def test_every_node_explains_itself_on_focus(page):
             assert not source or (ROOT / source).exists(), source
 
 
+def test_hovering_explains_a_node(page):
+    page.locator("#panel-overview [data-node=engine]").hover()
+    assert page.locator(".diagram-info-title").inner_text() == "WAF engine"
+    assert page.locator(".diagram-info-source").inner_text() == "api/waf/engine.py"
+
+
 @pytest.mark.parametrize("kind,end", [("clean", "allowed"), ("attack", "event")])
 def test_a_request_travels_to_its_outcome(open_page, kind, end):
     page = open_page("/", reduced_motion="reduce")
