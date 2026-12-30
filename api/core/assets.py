@@ -4,7 +4,8 @@ Asset versioning.
 Everything under /static/ is cached for a year as immutable, so every link has
 to change when the file changes. Links are written plainly in the HTML and CSS
 ("/static/app.js") and get a content hash added when they are served
-("/static/app.js?v=3f2a91c04b").
+("/static/app.js?v=3f2a91c04b"). HTML files can also include a shared part, such as
+the header.
 """
 
 import hashlib
@@ -35,6 +36,10 @@ def _hash_file(path: str, _mtime: int) -> str:
     return hashlib.sha256(content).hexdigest()[:10]
 
 
+# <!-- include partials/header.html -->
+_INCLUDE = re.compile(r"<!-- include ([\w/.-]+) -->")
+
+
 def add_versions(text: str) -> str:
     """Add ?v=<hash> to every /static/ link in a block of HTML or CSS."""
 
@@ -46,5 +51,7 @@ def add_versions(text: str) -> str:
 
 
 def render(path: str) -> str:
-    """Read a text file from api/static and version the links inside it."""
-    return add_versions((STATIC_DIR / path).read_text(encoding="utf-8"))
+    """Read a text file from api/static, fill in its includes and version its links."""
+    text = (STATIC_DIR / path).read_text(encoding="utf-8")
+    text = _INCLUDE.sub(lambda match: (STATIC_DIR / match.group(1)).read_text(encoding="utf-8").rstrip(), text)
+    return add_versions(text)
