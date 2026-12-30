@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OUTLOOP WAF — Enterprise-grade Web Application Firewall and SOC dashboard.">
+  <title>OUTLOOP WAF // Security Operations Center</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- GSAP & ScrollTrigger (Allowed by Vercel CSP via cdnjs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- Decoupled Styling -->
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <!-- 1. BOOT SEQUENCE LOADER -->
+  <div id="boot-loader" class="boot-loader">
+    <div class="boot-container">
+      <div class="boot-logo-line">
+        <span>OUTLOOP SECURITY ENGINE v1.0.0</span>
+        <span class="pulse-dot"></span>
+      </div>
+      <div id="boot-lines" class="boot-console-feed">
+        <!-- Dynanmic boot stages printed here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER NAVIGATION -->
+  <header>
+    <div class="nav-wrapper">
+      <a href="#" class="brand">
+        <span class="brand-shield">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7s0 6 8 10z"/>
+          </svg>
+        </span>
+        <span>OUTLOOP WAF</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#metrics" class="active">Overview</a></li>
+        <li><a href="#playground">Playground</a></li>
+        <li><a href="#threats">Threat Stream</a></li>
+        <li><a href="#rules">Signature Explorer</a></li>
+        <li><a href="#pipeline">Architecture</a></li>
+        <li><a href="#admin">Workspace</a></li>
+        <li><a href="https://github.com/obstinix/outloop-waf" target="_blank" class="github-btn">
+          <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+          </svg>
+          GitHub
+        </a></li>
+      </ul>
+      <div class="hamburger-btn" id="menu-toggle-btn">[≡]</div>
+    </div>
+  </header>
+
+  <!-- Mobile nav overlay -->
+  <div class="mobile-nav-overlay" id="mobile-nav-overlay">
+    <ul class="mobile-nav-links">
+      <li><a href="#metrics" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Overview</a></li>
+      <li><a href="#playground" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Playground</a></li>
+      <li><a href="#threats" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Threat Stream</a></li>
+      <li><a href="#rules" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Signatures</a></li>
+      <li><a href="#pipeline" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Pipeline</a></li>
+      <li><a href="#admin" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Workspace</a></li>
+    </ul>
+  </div>
+
+  <!-- APP VIEW CONTAINER -->
+  <div class="app-container">
+
+    <!-- 2. COMMAND CENTER & HERO -->
+    <section id="hero" class="command-center">
+      <div class="command-center-grid">
+        <div class="hero-info" data-reveal>
+          <span class="hero-eyebrow">&gt; Enterprise Perimeter Protection</span>
+          <h1 class="hero-title">Zero Trust Request<br>Security at the Edge</h1>
+          <p class="hero-desc">
+            OUTLOOP WAF acts as an edge proxy gateway, inspecting HTTP packets in real-time. Detects SQLi, XSS, SSRF, and injection attacks before they reach downstream servers.
+          </p>
+          <div class="hero-actions-row">
+            <a href="#playground" class="btn btn-primary">Open Sandbox</a>
+            <a href="#pipeline" class="btn btn-secondary">Pipeline Diagram</a>
+          </div>
+        </div>
+
+        <div class="panel hero-console-panel" data-reveal>
+          <div class="panel-header">
+            <div class="panel-title">
+              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M4 17l6-5-6-5M12 16h8" />
+              </svg>
+              waf-service --status-monitor
+            </div>
+            <div class="panel-meta">
+              <span class="status-dot" id="console-status-indicator"></span>
+            </div>
+          </div>
+          <div class="console-output" id="hero-terminal">
+            <div class="console-line">Waiting for engine startup logs...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SECURITY OVERVIEW (METRICS) -->
+    <section id="metrics" class="metrics-section" data-reveal>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-label">
+            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+            Analysed Packets
+          </span>
+          <span class="metric-val" id="stat-req-val">0</span>
+          <span class="metric-footer" id="stat-req-delta">Waiting for sync...</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">
+            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M9 9l6 6M15 9l-6 6"/>
+            </svg>
+            Threats Intercepted
+          </span>
+          <span class="metric-val" id="stat-blocked-val">0</span>
+          <span class="metric-footer" id="stat-blocked-delta">Waiting for sync...</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">
+            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            Active Signatures
+          </span>
+          <span class="metric-val" id="stat-rules-val">57</span>
+          <span class="metric-footer">Security engine dynamic</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">
+            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 2a10 10 0 0 0-10 10v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-7a10 10 0 0 0-10-10z"/>
+            </svg>
+            Active IP Blocks
+          </span>
+          <span class="metric-val" id="stat-ips-val">0</span>
+          <span class="metric-footer" id="stat-ips-delta">Waiting for sync...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE ATTACK PLAYGROUND -->
+    <section id="playground" data-reveal>
+      <div style="margin-bottom: var(--space-6);">
+        <h2 class="font-mono" style="font-size:1.25rem; text-transform:uppercase; margin-bottom:var(--space-1);">Payload Sandbox Simulator</h2>
+        <p style="color:var(--gray-400); max-width:600px;">Inject test payloads below to audit the WAF's multi-stage validation and threat signature classification pipeline.</p>
+      </div>
+
+      <div class="playground-grid">
+        <!-- Left presets menu -->
+        <div class="playground-left">
+          <span class="preset-group-title">Attack Presets</span>
+          <button class="preset-tab-btn" data-preset="sqli" onclick="loadPresetPayload('sqli')">
+            SQL Injection <span>→</span>
+          </button>
+          <button class="preset-tab-btn" data-preset="xss" onclick="loadPresetPayload('xss')">
+            Cross-Site Scripting <span>→</span>
+          </button>
+          <button class="preset-tab-btn" data-preset="ssrf" onclick="loadPresetPayload('ssrf')">
+            SSRF / Metadata <span>→</span>
+          </button>
+          <button class="preset-tab-btn" data-preset="rce" onclick="loadPresetPayload('rce')">
+            Shellshock RCE <span>→</span>
+          </button>
+          <button class="preset-tab-btn" data-preset="lfi" onclick="loadPresetPayload('lfi')">
+            Local File Inclusion <span>→</span>
+          </button>
+          <button class="preset-tab-btn" data-preset="path" onclick="loadPresetPayload('path')">
+            Path Traversal <span>→</span>
+          </button>
+          <button class="preset-tab-btn" data-preset="cmd" onclick="loadPresetPayload('cmd')">
+            Command Injection <span>→</span>
+          </button>
+          
+          <span class="preset-group-title">Baseline Presets</span>
+          <button class="preset-tab-btn" data-preset="clean" onclick="loadPresetPayload('clean')">
+            Clean Request <span>→</span>
+          </button>
+        </div>
+
+        <!-- Center Workspace -->
+        <div class="playground-content">
+          <div class="sandbox-console-wrapper">
+            <div class="sandbox-console-prompt">
+              <span class="sandbox-console-path">waf-analyzer:~# inspect --payload "</span>
+              <textarea id="sandbox-input" class="sandbox-textarea" rows="1" placeholder="Type or choose a payload to evaluate..."></textarea>
+              <span class="sandbox-console-path">"</span>
+            </div>
+            <div class="sandbox-console-footer">
+              <span class="sandbox-console-char-count" id="sandbox-char-count">0 / 1000</span>
+              <button class="btn btn-primary" id="btn-analyze-sandbox" onclick="analyzeSandboxPayload()">
+                Analyze Package
+              </button>
+            </div>
+          </div>
+
+          <!-- Pipeline Graph -->
+          <div class="panel detection-timeline-wrapper">
+            <div class="timeline-flow">
+              <div class="timeline-step" id="step-inbound">
+                <div class="timeline-node">1</div>
+                <div class="timeline-label">Inbound HTTP</div>
+              </div>
+              <div class="timeline-step" id="step-decoder">
+                <div class="timeline-node">2</div>
+                <div class="timeline-label">Multi-Decoder</div>
+              </div>
+              <div class="timeline-step" id="step-match">
+                <div class="timeline-node">3</div>
+                <div class="timeline-label">Regex Match</div>
+              </div>
+              <div class="timeline-step" id="step-policy">
+                <div class="timeline-node">4</div>
+                <div class="timeline-label">Policy Layer</div>
+              </div>
+              <div class="timeline-step" id="step-verdict">
+                <div class="timeline-node">✓</div>
+                <div class="timeline-label">Final Verdict</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inspector Details -->
+          <div class="inspector-detail-box">
+            <div class="panel-header">
+              <span class="panel-title">Inspection Audit Logs</span>
+            </div>
+            <div class="inspector-grid">
+              <div class="inspector-pane" id="inspector-request-pane">
+                <!-- Request details rendered here -->
+                Waiting for payload execution...
+              </div>
+              <div class="inspector-pane" id="inspector-verdict-pane">
+                <!-- Verdict details rendered here -->
+                No audit log loaded.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. THREAT OPERATIONS CENTER (SOC) -->
+    <section id="threats" data-reveal>
+      <div style="margin-bottom: var(--space-6);">
+        <h2 class="font-mono" style="font-size:1.25rem; text-transform:uppercase; margin-bottom:var(--space-1);">Threat Operations Stream</h2>
+        <p style="color:var(--gray-400); max-width:600px;">Real-time perimeter telemetry. Server-Sent Events (SSE) stream blocked exploits and threat intelligence records below.</p>
+      </div>
+
+      <div class="threat-soc-grid">
+        <!-- Live SOC Feed Table -->
+        <div class="panel threat-stream-pane">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="pulse-dot"></span>
+              tail -f /var/log/waf/threats.log
+            </div>
+          </div>
+          <div class="soc-table-wrapper">
+            <table class="soc-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Severity</th>
+                  <th>Rule ID</th>
+                  <th>Description</th>
+                  <th style="text-align:right;">Source IP</th>
+                </tr>
+              </thead>
+              <tbody id="soc-threat-logs-body">
+                <tr id="soc-empty-row">
+                  <td colspan="5" style="text-align: center; color: var(--gray-500); padding: var(--space-6);">
+                    Waiting for threat telemetry...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right Side: Severity Breakdown -->
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Signature Severity Distribution</span>
+          </div>
+          <div class="panel-body threat-meta-breakdown">
+            <div class="breakdown-item">
+              <div class="breakdown-meta-row">
+                <span class="breakdown-name">CRITICAL</span>
+                <span class="breakdown-val-label" id="breakdown-val-critical">0</span>
+              </div>
+              <div class="breakdown-progress-track">
+                <div class="breakdown-progress-fill bg-red" id="breakdown-bar-critical"></div>
+              </div>
+            </div>
+
+            <div class="breakdown-item">
+              <div class="breakdown-meta-row">
+                <span class="breakdown-name">HIGH</span>
+                <span class="breakdown-val-label" id="breakdown-val-high">0</span>
+              </div>
+              <div class="breakdown-progress-track">
+                <div class="breakdown-progress-fill bg-critical" style="background-color:var(--color-orange);" id="breakdown-bar-high"></div>
+              </div>
+            </div>
+
+            <div class="breakdown-item">
+              <div class="breakdown-meta-row">
+                <span class="breakdown-name">MEDIUM</span>
+                <span class="breakdown-val-label" id="breakdown-val-medium">0</span>
+              </div>
+              <div class="breakdown-progress-track">
+                <div class="breakdown-progress-fill bg-medium" id="breakdown-bar-medium"></div>
+              </div>
+            </div>
+
+            <div class="breakdown-item">
+              <div class="breakdown-meta-row">
+                <span class="breakdown-name">LOW</span>
+                <span class="breakdown-val-label" id="breakdown-val-low">0</span>
+              </div>
+              <div class="breakdown-progress-track">
+                <div class="breakdown-progress-fill bg-low" id="breakdown-bar-low"></div>
+              </div>
+            </div>
+
+            <div class="breakdown-item">
+              <div class="breakdown-meta-row">
+                <span class="breakdown-name">OTHER</span>
+                <span class="breakdown-val-label" id="breakdown-val-other">0</span>
+              </div>
+              <div class="breakdown-progress-track">
+                <div class="breakdown-progress-fill bg-neutral" id="breakdown-bar-other"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. RULE INTELLIGENCE EXPLORER -->
+    <section id="rules" data-reveal>
+      <div style="margin-bottom: var(--space-6);">
+        <h2 class="font-mono" style="font-size:1.25rem; text-transform:uppercase; margin-bottom:var(--space-1);">Rule Intelligence Explorer</h2>
+        <p style="color:var(--gray-400); max-width:600px;">Search and audit active signature databases compiled inside the core WAF engine.</p>
+      </div>
+
+      <!-- Toolbar Search/Filters -->
+      <div class="rule-explorer-toolbar">
+        <div class="search-input-wrapper">
+          <svg class="search-icon-marker" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>
+          </svg>
+          <input type="text" id="rules-search-field" class="text-input rules-search-field" placeholder="Search signature identifier, name, pattern..." oninput="filterRulesExplorer()">
+        </div>
+        <select id="rules-filter-severity" class="filter-select" onchange="filterRulesExplorer()">
+          <option value="all">Severity: All</option>
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+
+      <!-- Rules Table -->
+      <div class="rules-explorer-table-wrapper">
+        <table class="rules-explorer-table">
+          <thead>
+            <tr>
+              <th>Signature ID</th>
+              <th>Rule Name</th>
+              <th>Severity</th>
+              <th>Regex Pattern</th>
+            </tr>
+          </thead>
+          <tbody id="rules-explorer-tbody">
+            <!-- Rendered by JS or locked message -->
+            <tr>
+              <td colspan="4" style="text-align:center; padding:var(--space-6); color:var(--gray-400);">
+                [Admin authorization token is required to view signature assets. Enter token in the workspace below.]
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. SYSTEM ARCHITECTURE VISUALIZATION -->
+    <section id="pipeline" data-reveal>
+      <div style="margin-bottom: var(--space-6);">
+        <h2 class="font-mono" style="font-size:1.25rem; text-transform:uppercase; margin-bottom:var(--space-1);">Request Validation Pipeline</h2>
+        <p style="color:var(--gray-400); max-width:600px;">Request lifecycle architecture from boundary connection to downstream controller invocation.</p>
+      </div>
+
+      <div class="architecture-svg-wrapper">
+        <div class="svg-container">
+          <svg viewBox="0 0 700 500" fill="none" stroke-linecap="round" stroke-linejoin="round" style="width:100%; height:auto;">
+            <defs>
+              <marker id="svg-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--gray-700)"/>
+              </marker>
+              <marker id="svg-arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-green)"/>
+              </marker>
+              <marker id="svg-arrow-red" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-red)"/>
+              </marker>
+            </defs>
+
+            <!-- Outer request -->
+            <text x="350" y="25" text-anchor="middle" fill="var(--gray-50)" font-family="var(--font-mono)" font-size="11" font-weight="600" letter-spacing="1">CLIENT INBOUND CONNECTION</text>
+            <line x1="350" y1="35" x2="350" y2="70" stroke="var(--gray-700)" stroke-width="1.2" stroke-dasharray="2 2" marker-end="url(#svg-arrow)" />
+
+            <!-- Edge Middleware node -->
+            <rect x="220" y="70" width="260" height="90" rx="6" class="svg-node-rect" />
+            <text x="350" y="92" text-anchor="middle" class="svg-text-title">EDGE MIDDLEWARE LAYER</text>
+            <text x="245" y="118" class="svg-text-body">● rate_limit_evaluator</text>
+            <text x="245" y="138" class="svg-text-body">● blocklist_perimeter_check</text>
+            <text x="385" y="118" class="svg-text-dim">[Cheapest gate first]</text>
+
+            <line x1="350" y1="160" x2="350" y2="195" stroke="var(--gray-700)" stroke-width="1.2" marker-end="url(#svg-arrow)" />
+
+            <!-- WAF Core signature engine -->
+            <rect x="220" y="195" width="260" height="90" rx="6" class="svg-node-rect" />
+            <text x="350" y="217" text-anchor="middle" class="svg-text-title">WAF ASSESSMENT ENGINE</text>
+            <text x="245" y="243" class="svg-text-body">● multi_pass_url_decoder</text>
+            <text x="245" y="263" class="svg-text-body">● regex_signature_evaluator</text>
+            <text x="385" y="243" class="svg-text-dim">[Assessment Engine]</text>
+
+            <!-- Split branches path -->
+            <!-- Blocked -->
+            <path d="M 310 285 C 310 320, 190 320, 190 355" class="svg-flow-path block" marker-end="url(#svg-arrow-red)" />
+            <text x="200" y="320" fill="var(--color-red)" font-family="var(--font-mono)" font-size="9">Threat Verified (403)</text>
+
+            <!-- Passed -->
+            <path d="M 390 285 C 390 320, 510 320, 510 355" class="svg-flow-path pass" marker-end="url(#svg-arrow-green)" />
+            <text x="440" y="320" fill="var(--color-green)" font-family="var(--font-mono)" font-size="9">Assessment Clean (200)</text>
+
+            <!-- Block Response Panel -->
+            <rect x="90" y="355" width="200" height="90" rx="6" style="fill:var(--gray-950); stroke:var(--color-red-border); stroke-width:1.2;" />
+            <text x="190" y="378" text-anchor="middle" fill="var(--color-red)" font-family="var(--font-mono)" font-size="11" font-weight="600">BLOCK PIPELINE</text>
+            <text x="115" y="405" class="svg-text-body">● HTTP 403 Forbidden</text>
+            <text x="115" y="423" class="svg-text-body">● Emit threat events log</text>
+
+            <!-- Allow Downstream Panel -->
+            <rect x="410" y="355" width="200" height="90" rx="6" style="fill:var(--gray-950); stroke:var(--color-green-border); stroke-width:1.2;" />
+            <text x="510" y="378" text-anchor="middle" fill="var(--color-green)" font-family="var(--font-mono)" font-size="11" font-weight="600">FORWARD PIPELINE</text>
+            <text x="435" y="405" class="svg-text-body">● Invoke FastAPI route</text>
+            <text x="435" y="423" class="svg-text-body">● Append verification header</text>
+          </svg>
+        </div>
+
+        <div class="architecture-callout-grid">
+          <div class="callout-card">
+            <h4 class="callout-title">Uptime tracking</h4>
+            <p class="callout-desc">Telemetry logs monitor core engines uptime indicators continuously.</p>
+          </div>
+          <div class="callout-card">
+            <h4 class="callout-title">Multi-Decoding</h4>
+            <p class="callout-desc">Decodes base64, hex, and double URL obfuscation to catch evasion bypasses.</p>
+          </div>
+          <div class="callout-card">
+            <h4 class="callout-title">SSE Event Stream</h4>
+            <p class="callout-desc">Real-time exploits are pushed immediately to listening dashboard clients.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. ADMINISTRATIVE WORKSPACE -->
+    <section id="admin" class="admin-workspace" data-reveal>
+      <div class="admin-header-trigger" id="admin-workspace-trigger" onclick="toggleAdminWorkspace()">
+        <span class="panel-title" style="font-size:0.8125rem; font-weight:600; display:flex; align-items:center; gap:var(--space-2)">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          WAF Administration Workspace
+        </span>
+        <span id="admin-expand-indicator" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--gray-400)">Expand ▼</span>
+      </div>
+
+      <div class="admin-panel-content" id="admin-workspace-body">
+        <!-- Credentials config -->
+        <div class="admin-form-group">
+          <label class="admin-label" for="admin-key-field">Admin Authorization Key (X-Admin-Key)</label>
+          <div class="admin-input-row" style="max-width: 500px;">
+            <input type="password" id="admin-key-field" class="text-input" placeholder="Configure WAF_ADMIN_KEY...">
+            <button class="btn btn-secondary" id="btn-toggle-key-visible" onclick="toggleAdminKeyVisibility()">Show</button>
+            <button class="btn btn-primary" onclick="saveAdminKey()">Sync key</button>
+          </div>
+          <div id="admin-key-status" class="admin-status-text">Checking credentials configuration...</div>
+        </div>
+
+        <div class="admin-grid" id="admin-ops-controls" style="opacity: 0.4; pointer-events: none; transition: opacity 0.2s ease;">
+          <!-- Left: CLI console output -->
+          <div>
+            <h3 class="admin-subpanel-title">Operations Console</h3>
+            <div class="admin-action-row">
+              <button class="btn btn-secondary" onclick="fetchAdminStats()">waf admin stats</button>
+              <button class="btn btn-secondary" onclick="fetchAdminBlocklist()">waf blocklist show</button>
+            </div>
+            <div class="admin-output-console" id="admin-output-console">$ system ready. authenticate token request.</div>
+          </div>
+
+          <!-- Right: Perimeter Ban controls -->
+          <div>
+            <h3 class="admin-subpanel-title">Address blocks control</h3>
+            
+            <div style="margin-bottom: var(--space-6);">
+              <label class="admin-label">Ban Target Host IP</label>
+              <div class="admin-input-row" style="flex-direction: column; gap: var(--space-2); max-width: 380px;">
+                <input type="text" id="admin-block-ip-addr" class="text-input" placeholder="Host IP (e.g. 192.168.1.102)">
+                <input type="text" id="admin-block-ip-reason" class="text-input" placeholder="Ban reason (e.g. AbuseIPDB threshold)">
+                <button class="btn btn-primary" style="align-self: start;" onclick="blockIPAddress()">Enforce Ban</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="admin-label">Enforced IP Ban List</label>
+              <div class="admin-ban-table-wrapper">
+                <table class="admin-ban-table">
+                  <thead>
+                    <tr>
+                      <th>Banned IP Address</th>
+                      <th>Reason context</th>
+                      <th style="text-align: right;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-blocklist-tbody">
+                    <!-- Rendered by JS -->
+                    <tr>
+                      <td colspan="3" style="text-align: center; color: var(--gray-500);">No active perimeter address blocks.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer data-reveal>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="footer-brand-title">OUTLOOP WAF</span>
+          <span>MIT License &copy; 2026 obstinix</span>
+          <span>Python FastAPI core proxy. Compiled serverless edge routes.</span>
+        </div>
+        <div class="footer-links">
+          <div class="footer-col">
+            <span class="footer-col-title">Documentation</span>
+            <a href="/api/docs" target="_blank">Swagger OpenAPI</a>
+            <a href="/api/redoc" target="_blank">ReDoc Schema</a>
+          </div>
+          <div class="footer-col">
+            <span class="footer-col-title">Endpoints</span>
+            <a href="/api/health" target="_blank">/api/health</a>
+            <a href="/api/metrics" target="_blank">/api/metrics</a>
+            <a href="/api/ready" target="_blank">/api/ready</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Channel: <span class="text-green" id="footer-build">terminal-ui-v2</span></span>
+        <span>Version: <span class="text-green" id="footer-ver">v1.0.0</span></span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- 9. BOTTOM STATUS BAR -->
+  <div id="status-bar">
+    <div style="display:flex; align-items:center; gap:var(--space-2)">
+      <span>[OUTLOOP WAF v1.0.0]</span>
+      <span class="pulse-dot"></span>
+      <span style="color:var(--gray-50); font-weight:600;">ACTIVE</span>
+    </div>
+    
+    <div class="sb-metric-group">
+      <div class="sb-metric-item">REQ: <span id="sb-req">00000</span></div>
+      <span>│</span>
+      <div class="sb-metric-item">BLOCKED: <span id="sb-blocked">00000</span></div>
+      <span>│</span>
+      <div class="sb-metric-item">RULES: <span id="sb-rules">57</span></div>
+      <span>│</span>
+      <div class="sb-metric-item sb-gravity-toggle" onclick="toggleGravityState()">GRAVITY: <span id="sb-gravity-val">9.8 m/s²</span></div>
+    </div>
+
+    <div id="sb-time">00:00:00 UTC</div>
+  </div>
+
+  <!-- Decoupled Controller Script -->
+  <script src="/static/app.js"></script>
+</body>
+</html>
