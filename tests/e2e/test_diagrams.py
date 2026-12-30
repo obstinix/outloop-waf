@@ -31,7 +31,7 @@ def test_labels_fit_their_boxes(page, name):
         const box = node.querySelector('rect').getBBox();
         return [...node.querySelectorAll('text')].filter((text) => {
             const area = text.getBBox();
-            return area.x + area.width > box.x + box.width - 3 || area.y + area.height > box.y + box.height;
+            return area.x + area.width > box.x + box.width - 5 || area.y + area.height > box.y + box.height;
         }).map((text) => text.textContent);
     })""", f"panel-{name}")
     assert spilling == []

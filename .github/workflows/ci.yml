@@ -49,7 +49,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install lint tools
-        run: pip install ruff mypy
+        run: pip install -r requirements-dev.txt
 
       - name: Ruff lint
         run: ruff check api/ scripts/

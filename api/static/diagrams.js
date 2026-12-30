@@ -25,25 +25,25 @@
       size: [880, 372],
       groups: [["FASTAPI APP", 340, 22, 320, 338]],
       nodes: [
-        ["client", 10, 72, 130, "Client", "browser, curl, bot", "", "Anything that sends an HTTP request. The firewall treats every client the same."],
-        ["vercel", 175, 72, 130, "Vercel", "routes and headers", F.vercel, "Sends every path to one Python function and adds the security headers, including the Content-Security-Policy. Docker Compose has no such layer."],
+        ["client", 10, 72, 142, "Client", "browser, curl, bot", "", "Anything that sends an HTTP request. The firewall treats every client the same."],
+        ["vercel", 178, 72, 142, "Vercel", "routes and headers", F.vercel, "Sends every path to one Python function and adds the security headers, including the Content-Security-Policy. Docker Compose has no such layer."],
         ["middleware", 360, 72, 280, "WAF middleware", "bypass list, rate limit, verdict", F.middleware, "Runs before every route. It decides which requests are inspected, and turns the engine's answer into a 403 or lets the request through."],
         ["engine", 450, 172, 190, "WAF engine", "decoding and 57 rules", F.engine, "Checks the IP blocklist, the method and the headers, decodes the content and compares it with the rules in api/waf/rules.py. It also counts requests and publishes threat events."],
         ["routes", 360, 290, 280, "API routes", "health, secure, events, admin", "api/routes/", "The endpoints behind the firewall. Admin routes also need the X-Admin-Key header."],
-        ["dashboard", 10, 290, 130, "Dashboard", "page and terminals", F.app, "Static files served by the same app. It reads the statistics every 15 seconds and keeps the threat stream open."],
+        ["dashboard", 10, 290, 142, "Dashboard", "page and terminals", F.app, "Static files served by the same app. It reads the statistics every 15 seconds and keeps the threat stream open."],
         ["abuse", 710, 72, 160, "AbuseIPDB", "optional IP score", F.abuse, "Asked for a reputation score when ABUSEIPDB_API_KEY is set. Scores are cached for 24 hours. Without a key this step does nothing.", "optional"],
         ["redis", 710, 172, 160, "Upstash Redis", "shared, permanent", F.redis, "Holds the blocklist, the counters, the rate limits and cached AbuseIPDB scores, when the two UPSTASH variables are set.", "optional"],
         ["memory", 710, 262, 160, "Process memory", "fallback", F.redis, "Used when Redis is not set up. Each server process then has its own blocklist, counters and limits, and loses them on restart."]
       ],
       edges: [
-        ["client", "vercel", [[140, 95], [175, 95]]],
-        ["vercel", "middleware", [[305, 95], [360, 95]]],
+        ["client", "vercel", [[152, 95], [178, 95]]],
+        ["vercel", "middleware", [[320, 95], [360, 95]]],
         ["middleware", "engine", [[545, 118], [545, 172]], "analyze", [553, 149]],
         ["middleware", "routes", [[395, 118], [395, 290]], "allowed", [403, 240], "pass"],
         ["middleware", "abuse", [[640, 95], [710, 95]], "score?", [656, 87], "optional"],
         ["engine", "redis", [[640, 195], [710, 195]], "state", [672, 187], "optional"],
         ["engine", "memory", [[600, 218], [600, 250], [600, 285], [710, 285]], "no Redis", [648, 277]],
-        ["routes", "dashboard", [[360, 313], [140, 313]], "JSON and live events", [184, 305]],
+        ["routes", "dashboard", [[360, 313], [152, 313]], "JSON and live events", [184, 305]],
         ["client", "dashboard", [[75, 118], [75, 290]], "opens", [83, 208]]
       ]
     },
@@ -108,7 +108,7 @@
         ["block", 26, 72, 140, "Block", "403 decided", F.middleware, "A rule or AbuseIPDB blocked a request. Rate-limited requests (429) do not get here.", "block"],
         ["emit", 190, 72, 140, "Publish", "to all queues", F.engine, "emit_threat_event copies the event into the queue of every open connection."],
         ["queue", 354, 72, 140, "Queue", "one per viewer", F.engine, "Holds up to 50 events for one viewer. When it is full, new events for that viewer are dropped so that a slow one cannot hold up requests."],
-        ["sse", 518, 72, 140, "Event stream", "/api/events/threats", F.events, "Sends each event as text/event-stream. After 30 quiet seconds it sends a ping."],
+        ["sse", 512, 72, 148, "Event stream", "/api/events/threats", F.events, "Sends each event as text/event-stream. After 30 quiet seconds it sends a ping."],
         ["source", 706, 72, 152, "EventSource", "reconnects 1 to 30 s", F.app, "The browser side of the stream. It reconnects after an error, or after 45 seconds with no event and no ping. Events in the gap are lost."],
         ["table", 706, 150, 152, "Threat table", "newest 50 rows", F.app, "The table in the Threat Operations Stream section."],
         ["log", 706, 206, 152, "threats.log", "tail -f follows it", "api/static/terminal.js", "A file in the browser terminals. It is kept while the page is open."],
@@ -118,8 +118,8 @@
       edges: [
         ["block", "emit", [[166, 95], [190, 95]], "", null, "block"],
         ["emit", "queue", [[330, 95], [354, 95]], "", null, "block"],
-        ["queue", "sse", [[494, 95], [518, 95]], "", null, "block"],
-        ["sse", "source", [[658, 95], [706, 95]], "", null, "block"],
+        ["queue", "sse", [[494, 95], [512, 95]], "", null, "block"],
+        ["sse", "source", [[660, 95], [706, 95]], "", null, "block"],
         ["source", "table", [[782, 118], [782, 150]]],
         ["table", "log", [[782, 196], [782, 206]]],
         ["log", "logo", [[782, 252], [782, 262]]]
