@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="OUTLOOP WAF — Enterprise-grade Web Application Firewall and SOC dashboard.">
-  <title>OUTLOOP WAF // Security Operations Center</title>
+  <meta name="description" content="A web application firewall for FastAPI with a live dashboard. Try payloads against the real rules in your browser.">
+  <title>OUTLOOP WAF: a web application firewall for FastAPI</title>
 
   <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="/static/brand/favicon-32.png" type="image/png" sizes="32x32">
   <meta name="theme-color" content="#07070a">
   <meta property="og:type" content="website">
   <meta property="og:title" content="OUTLOOP WAF">
-  <meta property="og:description" content="A web application firewall with a live security dashboard, built on FastAPI.">
+  <meta property="og:description" content="A web application firewall for FastAPI that shows what it blocks.">
   <meta property="og:url" content="https://outloop-waf.vercel.app/">
   <meta property="og:image" content="https://outloop-waf.vercel.app/static/brand/social-preview.png">
   <meta property="og:image:width" content="1200">
@@ -38,13 +38,13 @@
   <!-- Animation is optional: app.js works without either of these files. -->
   <script defer src="/static/vendor/gsap/gsap.min.js"></script>
   <script defer src="/static/vendor/gsap/ScrollTrigger.min.js"></script>
+  <script defer src="/static/site.js"></script>
   <script defer src="/static/terminal.js"></script>
   <script defer src="/static/app.js"></script>
   <script defer src="/static/diagrams.js"></script>
 </head>
 <body>
-
-  <!-- 1. BOOT SEQUENCE LOADER: plain CSS, so it always ends by itself -->
+  <!-- Boot screen: plain CSS, so it always ends by itself -->
   <div id="boot-loader" class="boot-loader">
     <div class="boot-container">
       <svg class="boot-mark" viewBox="0 0 32 32" aria-hidden="true">
@@ -53,236 +53,108 @@
         <path class="boot-shield" pathLength="1" d="M16 29c6.4-2.4 11-7 11-13.5v-3"/>
         <path class="boot-scan" d="M3 0h26"/>
       </svg>
-      <div class="boot-logo-line">
-        <span>OUTLOOP SECURITY ENGINE v1.0.0</span>
-        <span class="pulse-dot"></span>
-      </div>
-      <div id="boot-lines" class="boot-console-feed">
-        <div class="boot-row"><span>Pinging WAF core service...</span><span class="boot-line-status" id="boot-status-health">[WAIT]</span></div>
-        <div class="boot-row"><span>Loading version config...</span><span class="boot-line-status" id="boot-status-version">[WAIT]</span></div>
-        <div class="boot-row"><span>Loading active signature rules...</span><span class="boot-line-status" id="boot-status-rules">[WAIT]</span></div>
-        <div class="boot-row"><span>Connecting to the threat stream...</span><span class="boot-line-status" id="boot-status-connect">[WAIT]</span></div>
+      <div class="boot-title">OUTLOOP WAF</div>
+      <div class="boot-checks">
+        <div><span>API</span><span id="boot-status-health">checking</span></div>
+        <div><span>Version</span><span id="boot-status-version">checking</span></div>
+        <div><span>Rules</span><span id="boot-status-rules">checking</span></div>
+        <div><span>Threat stream</span><span id="boot-status-connect">checking</span></div>
       </div>
     </div>
   </div>
 
-  <!-- HEADER NAVIGATION -->
-  <header>
-    <div class="nav-wrapper">
-      <a href="#" class="brand">
-        <svg class="brand-mark" id="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <path class="mark-shield" d="M20 4.4 16 3 5 7v8.5C5 22 9.6 26.6 16 29c6.4-2.4 11-7 11-13.5v-3"/>
-          <path class="mark-loop" pathLength="1" d="M16 11a5 5 0 1 0 5 5c0-4.5 1.8-7.6 5.5-10.5"/>
-          <g class="mark-alert"><path d="M20 4.4 16 3 5 7v8.5C5 22 9.6 26.6 16 29c6.4-2.4 11-7 11-13.5v-3"/><path d="M16 11a5 5 0 1 0 5 5c0-4.5 1.8-7.6 5.5-10.5"/></g>
-        </svg>
-        <span>OUTLOOP WAF</span>
-      </a>
-      <ul class="nav-links">
-        <li><a href="#metrics" class="active">Overview</a></li>
-        <li><a href="#playground">Playground</a></li>
-        <li><a href="#threats">Threat Stream</a></li>
-        <li><a href="#rules">Signature Explorer</a></li>
-        <li><a href="#pipeline">Architecture</a></li>
-        <li><a href="#admin">Workspace</a></li>
-        <li><a href="https://github.com/obstinix/outloop-waf" target="_blank" rel="noopener" class="github-btn">
-          <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-          </svg>
-          GitHub
-        </a></li>
-      </ul>
-      <button type="button" class="hamburger-btn" id="menu-toggle-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav-overlay">[≡]</button>
-    </div>
-  </header>
+  <!-- include partials/header.html -->
 
-  <!-- Mobile nav overlay -->
-  <div class="mobile-nav-overlay" id="mobile-nav-overlay">
-    <ul class="mobile-nav-links">
-      <li><a href="#metrics">Overview</a></li>
-      <li><a href="#playground">Playground</a></li>
-      <li><a href="#threats">Threat Stream</a></li>
-      <li><a href="#rules">Signatures</a></li>
-      <li><a href="#pipeline">Pipeline</a></li>
-      <li><a href="#admin">Workspace</a></li>
-    </ul>
-  </div>
+  <main id="main">
 
-  <!-- APP VIEW CONTAINER -->
-  <div class="app-container">
-
-    <!-- 2. COMMAND CENTER & HERO -->
-    <section id="hero" class="command-center">
-      <div class="command-center-grid">
-        <div class="hero-info" data-reveal>
-          <span class="hero-eyebrow">&gt; Enterprise Perimeter Protection</span>
-          <h1 class="hero-title">Zero Trust Request<br>Security at the Edge</h1>
-          <p class="hero-desc">
-            OUTLOOP WAF runs as middleware in front of a FastAPI app and inspects each HTTP request. It detects SQLi, XSS, SSRF and injection attacks before they reach a route.
-          </p>
-          <div class="hero-actions-row">
-            <a href="#playground" class="btn btn-primary">Open Sandbox</a>
-            <a href="#pipeline" class="btn btn-secondary">Pipeline Diagram</a>
-          </div>
+    <section id="hero" class="hero">
+      <div class="hero-text" data-reveal>
+        <h1>A web application firewall for FastAPI</h1>
+        <p class="lead">OUTLOOP WAF is middleware that compares each HTTP request with 57 rules. It blocks SQL injection, cross-site scripting, path traversal, command injection and SSRF before they reach a route.</p>
+        <p>This page runs behind it, and the terminals use its real API.</p>
+        <div class="button-row">
+          <a href="#playground" class="btn btn-primary">Try the sandbox</a>
+          <a href="#quick-start" class="btn btn-secondary">Quick start</a>
         </div>
-
-        <div class="panel hero-console-panel" data-reveal>
-          <div class="panel-header">
-            <div class="panel-title">
-              <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path d="M4 17l6-5-6-5M12 16h8" />
-              </svg>
-              waf-service --status-monitor
-            </div>
-            <div class="panel-meta">
-              <span class="status-dot" id="console-status-indicator"></span>
-            </div>
-          </div>
-          <div id="hero-terminal"></div>
+      </div>
+      <div class="panel hero-terminal" data-reveal>
+        <div class="panel-header">
+          <h2 class="panel-title">Terminal</h2>
+          <span class="connection" id="api-connection">Connecting</span>
         </div>
+        <div id="hero-terminal"></div>
       </div>
     </section>
 
-    <!-- 3. SECURITY OVERVIEW (METRICS) -->
-    <section id="metrics" class="metrics-section" data-reveal>
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-label">
-            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-            </svg>
-            Analysed Packets
-          </span>
-          <span class="metric-val" id="stat-req-val">0</span>
-          <span class="metric-footer" id="stat-req-delta">Waiting for sync...</span>
+    <section id="metrics" class="metrics" aria-label="Statistics" data-reveal>
+      <dl class="metrics-row">
+        <div class="metric">
+          <dt>Requests inspected</dt>
+          <dd id="stat-req-val">–</dd>
+          <dd class="metric-note" id="stat-req-note">Loading</dd>
         </div>
-
-        <div class="metric-card">
-          <span class="metric-label">
-            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="3" y="3" width="18" height="18" rx="2"/>
-              <path d="M9 9l6 6M15 9l-6 6"/>
-            </svg>
-            Threats Intercepted
-          </span>
-          <span class="metric-val" id="stat-blocked-val">0</span>
-          <span class="metric-footer" id="stat-blocked-delta">Waiting for sync...</span>
+        <div class="metric">
+          <dt>Requests blocked</dt>
+          <dd id="stat-blocked-val">–</dd>
+          <dd class="metric-note" id="stat-blocked-note">Loading</dd>
         </div>
-
-        <div class="metric-card">
-          <span class="metric-label">
-            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            </svg>
-            Active Signatures
-          </span>
-          <span class="metric-val" id="stat-rules-val">57</span>
-          <span class="metric-footer">Security engine dynamic</span>
+        <div class="metric">
+          <dt>Active rules</dt>
+          <dd id="stat-rules-val">–</dd>
+          <dd class="metric-note" id="stat-rules-note">Loading</dd>
         </div>
-
-        <div class="metric-card">
-          <span class="metric-label">
-            <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M12 2a10 10 0 0 0-10 10v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-7a10 10 0 0 0-10-10z"/>
-            </svg>
-            Active IP Blocks
-          </span>
-          <span class="metric-val" id="stat-ips-val">0</span>
-          <span class="metric-footer" id="stat-ips-delta">Waiting for sync...</span>
+        <div class="metric">
+          <dt>Blocked addresses</dt>
+          <dd id="stat-ips-val">–</dd>
+          <dd class="metric-note" id="stat-ips-note">Loading</dd>
         </div>
-      </div>
+      </dl>
     </section>
 
-    <!-- 4. INTERACTIVE ATTACK PLAYGROUND -->
     <section id="playground" data-reveal>
-      <div style="margin-bottom: var(--space-6);">
-        <h2 class="font-mono" style="font-size:1.25rem; text-transform:uppercase; margin-bottom:var(--space-1);">Payload Sandbox Simulator</h2>
-        <p style="color:var(--gray-400); max-width:600px;">Inject test payloads below to audit the WAF's multi-stage validation and threat signature classification pipeline.</p>
+      <div class="section-head">
+        <h2>Payload sandbox</h2>
+        <p>Choose an example or type your own text. It goes through the real firewall and is only compared with the rules, never executed.</p>
       </div>
-
-      <div class="playground-grid">
-        <!-- Left presets menu -->
-        <div class="playground-left">
-          <span class="preset-group-title">Attack Presets</span>
-          <button type="button" class="preset-tab-btn" data-preset="sqli">
-            SQL Injection <span>→</span>
-          </button>
-          <button type="button" class="preset-tab-btn" data-preset="xss">
-            Cross-Site Scripting <span>→</span>
-          </button>
-          <button type="button" class="preset-tab-btn" data-preset="ssrf">
-            SSRF / Metadata <span>→</span>
-          </button>
-          <button type="button" class="preset-tab-btn" data-preset="rce">
-            Shellshock RCE <span>→</span>
-          </button>
-          <button type="button" class="preset-tab-btn" data-preset="lfi">
-            Local File Inclusion <span>→</span>
-          </button>
-          <button type="button" class="preset-tab-btn" data-preset="path">
-            Path Traversal <span>→</span>
-          </button>
-          <button type="button" class="preset-tab-btn" data-preset="cmd">
-            Command Injection <span>→</span>
-          </button>
-          
-          <span class="preset-group-title">Baseline Presets</span>
-          <button type="button" class="preset-tab-btn" data-preset="clean">
-            Clean Request <span>→</span>
-          </button>
+      <div class="sandbox">
+        <div class="presets" role="group" aria-label="Example payloads">
+            <button type="button" class="preset" data-preset="sqli">SQL injection</button>
+            <button type="button" class="preset" data-preset="xss">Cross-site scripting</button>
+            <button type="button" class="preset" data-preset="ssrf">Cloud metadata (SSRF)</button>
+            <button type="button" class="preset" data-preset="rce">Shellshock</button>
+            <button type="button" class="preset" data-preset="lfi">File inclusion</button>
+            <button type="button" class="preset" data-preset="path">Path traversal</button>
+            <button type="button" class="preset" data-preset="cmd">Command injection</button>
+            <button type="button" class="preset" data-preset="clean">Harmless text</button>
         </div>
-
-        <!-- Center Workspace -->
-        <div class="playground-content">
-          <div class="sandbox-console-wrapper">
+        <div class="sandbox-main">
+          <div class="panel">
+            <div class="panel-header"><h3 class="panel-title">Payload</h3></div>
             <div id="sandbox-terminal"></div>
-            <div class="sandbox-console-footer">
-              <span class="sandbox-console-char-count" id="sandbox-char-count">0 / 1000</span>
-              <button type="button" class="btn btn-primary" id="btn-analyze-sandbox">
-                Analyze Package
-              </button>
+            <div class="panel-footer">
+              <span class="char-count" id="sandbox-char-count">0 / 1000</span>
+              <button type="button" class="btn btn-primary" id="btn-inspect">Inspect payload</button>
             </div>
           </div>
-
-          <!-- Pipeline Graph -->
-          <div class="panel detection-timeline-wrapper">
-            <div class="timeline-flow">
-              <div class="timeline-step" id="step-inbound">
-                <div class="timeline-node">1</div>
-                <div class="timeline-label">Inbound HTTP</div>
-              </div>
-              <div class="timeline-step" id="step-decoder">
-                <div class="timeline-node">2</div>
-                <div class="timeline-label">URL Decoder</div>
-              </div>
-              <div class="timeline-step" id="step-match">
-                <div class="timeline-node">3</div>
-                <div class="timeline-label">Regex Match</div>
-              </div>
-              <div class="timeline-step" id="step-policy">
-                <div class="timeline-node">4</div>
-                <div class="timeline-label">Policy Layer</div>
-              </div>
-              <div class="timeline-step" id="step-verdict">
-                <div class="timeline-node">✓</div>
-                <div class="timeline-label">Final Verdict</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Inspector Details -->
-          <div class="inspector-detail-box">
+          <div class="panel">
             <div class="panel-header">
-              <span class="panel-title">Inspection Audit Logs</span>
+              <h3 class="panel-title">Result</h3>
             </div>
-            <div class="inspector-grid">
-              <div class="inspector-pane" id="inspector-request-pane">
-                <!-- Request details rendered here -->
-                Waiting for payload execution...
+            <ol class="pipeline-steps" aria-label="Checks">
+              <li class="pipeline-step" id="step-limit">Rate limit</li>
+              <li class="pipeline-step" id="step-address">Address</li>
+              <li class="pipeline-step" id="step-decode">Decode</li>
+              <li class="pipeline-step" id="step-rules">Rules</li>
+              <li class="pipeline-step" id="step-verdict">Verdict</li>
+            </ol>
+            <div class="result">
+              <div class="result-request">
+                <h4>Request</h4>
+                <pre id="request-pane" tabindex="0">No request yet.</pre>
               </div>
-              <div class="inspector-pane" id="inspector-verdict-pane">
-                <!-- Verdict details rendered here -->
-                No audit log loaded.
+              <div class="result-verdict" id="verdict-pane" role="status">
+                <h4>Verdict</h4>
+                <p class="empty">Inspect a payload to see which rules match.</p>
               </div>
             </div>
           </div>
@@ -290,156 +162,76 @@
       </div>
     </section>
 
-    <!-- 5. THREAT OPERATIONS CENTER (SOC) -->
     <section id="threats" data-reveal>
-      <div style="margin-bottom: var(--space-6);">
-        <h2 class="font-mono" style="font-size:1.25rem; text-transform:uppercase; margin-bottom:var(--space-1);">Threat Operations Stream</h2>
-        <p style="color:var(--gray-400); max-width:600px;">Real-time perimeter telemetry. Server-Sent Events (SSE) stream blocked exploits and threat intelligence records below.</p>
+      <div class="section-head">
+        <h2>Live threats</h2>
+        <p>Requests that the firewall blocks while this page is open, from any visitor on the same server process. The log in the terminal follows the same stream.</p>
       </div>
-
-      <div class="threat-soc-grid">
-        <!-- Live SOC Feed Table -->
-        <div class="panel threat-stream-pane">
+      <div class="threats">
+        <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">
-              <span class="pulse-dot"></span>
-              Blocked requests
-            </div>
+            <h3 class="panel-title">Blocked requests</h3>
+            <span class="connection" id="stream-connection" role="status">Connecting</span>
           </div>
-          <div class="soc-table-wrapper">
-            <table class="soc-table">
-              <thead>
-                <tr>
-                  <th>Timestamp</th>
-                  <th>Severity</th>
-                  <th>Rule ID</th>
-                  <th>Description</th>
-                  <th style="text-align:right;">Source IP</th>
-                </tr>
-              </thead>
-              <tbody id="soc-threat-logs-body">
-                <tr id="soc-empty-row">
-                  <td colspan="5" style="text-align: center; color: var(--gray-500); padding: var(--space-6);">
-                    Waiting for threat telemetry...
-                  </td>
-                </tr>
+          <div class="table-scroll threat-table" tabindex="0" role="region" aria-label="Blocked requests">
+            <table class="table">
+              <thead><tr><th>Time (UTC)</th><th>Level</th><th>Rule</th><th>Description</th><th>Address</th></tr></thead>
+              <tbody id="threat-rows">
+                <tr><td colspan="5" class="empty">Nothing blocked since you opened this page. Send an attack from the sandbox to see it here.</td></tr>
               </tbody>
             </table>
           </div>
           <div id="threat-terminal"></div>
         </div>
-
-        <!-- Right Side: Severity Breakdown -->
-        <div class="panel">
-          <div class="panel-header">
-            <span class="panel-title">Signature Severity Distribution</span>
-          </div>
-          <div class="panel-body threat-meta-breakdown">
-            <div class="breakdown-item">
-              <div class="breakdown-meta-row">
-                <span class="breakdown-name">CRITICAL</span>
-                <span class="breakdown-val-label" id="breakdown-val-critical">0</span>
-              </div>
-              <div class="breakdown-progress-track">
-                <div class="breakdown-progress-fill bg-red" id="breakdown-bar-critical"></div>
-              </div>
+        <div class="levels">
+          <h3>Rules by level</h3>
+          <p>Critical and high rules block a request. Medium and low ones would only be logged.</p>
+          <dl id="levels">
+            <div class="level">
+              <dt>Critical</dt>
+              <dd id="level-count-critical">–</dd>
+              <div class="level-track" aria-hidden="true"><div class="level-fill level-critical" id="level-bar-critical"></div></div>
             </div>
-
-            <div class="breakdown-item">
-              <div class="breakdown-meta-row">
-                <span class="breakdown-name">HIGH</span>
-                <span class="breakdown-val-label" id="breakdown-val-high">0</span>
-              </div>
-              <div class="breakdown-progress-track">
-                <div class="breakdown-progress-fill bg-critical" style="background-color:var(--color-orange);" id="breakdown-bar-high"></div>
-              </div>
+            <div class="level">
+              <dt>High</dt>
+              <dd id="level-count-high">–</dd>
+              <div class="level-track" aria-hidden="true"><div class="level-fill level-high" id="level-bar-high"></div></div>
             </div>
-
-            <div class="breakdown-item">
-              <div class="breakdown-meta-row">
-                <span class="breakdown-name">MEDIUM</span>
-                <span class="breakdown-val-label" id="breakdown-val-medium">0</span>
-              </div>
-              <div class="breakdown-progress-track">
-                <div class="breakdown-progress-fill bg-medium" id="breakdown-bar-medium"></div>
-              </div>
+            <div class="level">
+              <dt>Medium</dt>
+              <dd id="level-count-medium">–</dd>
+              <div class="level-track" aria-hidden="true"><div class="level-fill level-medium" id="level-bar-medium"></div></div>
             </div>
-
-            <div class="breakdown-item">
-              <div class="breakdown-meta-row">
-                <span class="breakdown-name">LOW</span>
-                <span class="breakdown-val-label" id="breakdown-val-low">0</span>
-              </div>
-              <div class="breakdown-progress-track">
-                <div class="breakdown-progress-fill bg-low" id="breakdown-bar-low"></div>
-              </div>
+            <div class="level">
+              <dt>Low</dt>
+              <dd id="level-count-low">–</dd>
+              <div class="level-track" aria-hidden="true"><div class="level-fill level-low" id="level-bar-low"></div></div>
             </div>
-          </div>
+          </dl>
         </div>
       </div>
     </section>
 
-    <!-- 6. RULE INTELLIGENCE EXPLORER -->
-    <section id="rules" data-reveal>
-      <div style="margin-bottom: var(--space-6);">
-        <h2 class="font-mono" style="font-size:1.25rem; text-transform:uppercase; margin-bottom:var(--space-1);">Rule Intelligence Explorer</h2>
-        <p style="color:var(--gray-400); max-width:600px;">Search and audit active signature databases compiled inside the core WAF engine.</p>
-      </div>
-
-      <!-- Toolbar Search/Filters -->
-      <div class="rule-explorer-toolbar">
-        <div class="search-input-wrapper">
-          <svg class="search-icon-marker" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>
-          </svg>
-          <input type="text" id="rules-search-field" class="text-input rules-search-field" aria-label="Search rules" placeholder="Search signature identifier, name, pattern..." oninput="filterRulesExplorer()">
-        </div>
-        <select id="rules-filter-severity" aria-label="Filter by severity" class="filter-select" onchange="filterRulesExplorer()">
-          <option value="all">Severity: All</option>
-          <option value="critical">Critical</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
-        </select>
-      </div>
-
-      <!-- Rules Table -->
-      <div class="rules-explorer-table-wrapper">
-        <table class="rules-explorer-table">
-          <thead>
-            <tr>
-              <th>Signature ID</th>
-              <th>Rule Name</th>
-              <th>Severity</th>
-              <th>Regex Pattern</th>
-            </tr>
-          </thead>
-          <tbody id="rules-explorer-tbody">
-            <!-- Rendered by JS or locked message -->
-            <tr>
-              <td colspan="4" style="text-align:center; padding:var(--space-6); color:var(--gray-400);">
-                [Admin authorization token is required to view signature assets. Enter token in the workspace below.]
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 7. SYSTEM ARCHITECTURE VISUALIZATION -->
     <section id="pipeline" data-reveal>
-      <div style="margin-bottom: var(--space-6);">
-        <h2 class="font-mono" style="font-size:1.25rem; text-transform:uppercase; margin-bottom:var(--space-1);">Request Validation Pipeline</h2>
-        <p style="color:var(--gray-400); max-width:600px;">What happens to a request, which part does it, and where the code is.</p>
+      <div class="section-head">
+        <h2>How it works</h2>
+        <p>Every request passes these steps in this order.</p>
       </div>
-
-      <div class="architecture-svg-wrapper">
-        <div id="architecture-diagrams" class="diagrams">
-          <div role="tablist" class="diagram-tabs" aria-label="Diagrams">
-            <button type="button" role="tab" class="diagram-tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-diagram="overview">System overview</button>
-            <button type="button" role="tab" class="diagram-tab" id="tab-lifecycle" aria-controls="panel-lifecycle" aria-selected="false" data-diagram="lifecycle">Request lifecycle</button>
-            <button type="button" role="tab" class="diagram-tab" id="tab-feed" aria-controls="panel-feed" aria-selected="false" data-diagram="feed">Live threat feed</button>
-            <button type="button" role="tab" class="diagram-tab" id="tab-deployment" aria-controls="panel-deployment" aria-selected="false" data-diagram="deployment">Deployment</button>
+      <ol class="steps">
+        <li><h3>Skip what needs no check</h3><p>Health, metrics, the threat stream, the API docs and static files go straight to their route.</p></li>
+        <li><h3>Limit the rate</h3><p>One address may send 20 requests in a second and 300 in a minute. After that it gets a 429. Admin routes are exempt.</p></li>
+        <li><h3>Check the address</h3><p>With an AbuseIPDB key, an address with a score of 85 or more is refused. The blocklist applies to every request, admin routes included.</p></li>
+        <li><h3>Decode</h3><p>Path, query, body, Referer, Cookie and X-Forwarded-For are joined. URL encoding is removed up to three times.</p></li>
+        <li><h3>Compare with 57 rules</h3><p>First the decoded text, then the original, because some rules look for the encoding itself.</p></li>
+        <li><h3>Decide</h3><p>A critical or high match gets a 403 and appears in the threat stream. Everything else reaches the route.</p></li>
+      </ol>
+      <div class="panel" id="architecture-diagrams">
+        <div class="panel-body">
+          <div class="tabs" role="tablist" aria-label="Diagrams">
+            <button type="button" role="tab" class="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-diagram="overview">System overview</button>
+            <button type="button" role="tab" class="tab" id="tab-lifecycle" aria-controls="panel-lifecycle" aria-selected="false" data-diagram="lifecycle">Request lifecycle</button>
+            <button type="button" role="tab" class="tab" id="tab-feed" aria-controls="panel-feed" aria-selected="false" data-diagram="feed">Live threat feed</button>
+            <button type="button" role="tab" class="tab" id="tab-deployment" aria-controls="panel-deployment" aria-selected="false" data-diagram="deployment">Deployment</button>
           </div>
           <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
             <div class="diagram-scroll"></div>
@@ -463,149 +255,410 @@
             <p class="diagram-info-text"></p>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="architecture-callout-grid">
-          <div class="callout-card">
-            <h4 class="callout-title">Uptime tracking</h4>
-            <p class="callout-desc">The health endpoint reports uptime, request counters and rule totals.</p>
+    <section id="detection" data-reveal>
+      <div class="section-head">
+        <h2>What it detects</h2>
+        <p>Seven kinds of attack, each with a sample you can send. Three more checks do not use patterns: a blocked address (<span class="nowrap">IP-001</span>), a line break or more than 8,192 characters in a header (<span class="nowrap">HDR-001</span>, <span class="nowrap">HDR-002</span>) and the methods TRACE, TRACK and DEBUG (<span class="nowrap">MTD-001</span>).</p>
+      </div>
+      <ul class="attacks">
+        <li class="attack" data-attack="sqli" data-matches="SQLI-001 SQLI-005">
+          <div>
+            <h3>SQL injection</h3>
+            <p>Text that changes a database query, such as an extra condition or a second SELECT.</p>
           </div>
-          <div class="callout-card">
-            <h4 class="callout-title">URL Decoding</h4>
-            <p class="callout-desc">Removes up to three layers of URL encoding, then checks the decoded and the raw text.</p>
+          <div class="attack-sample">
+            <code class="attack-payload">1 UNION SELECT name FROM users</code>
+            <p>Rules <span class="nowrap">SQLI-001</span> to <span class="nowrap">SQLI-018</span>. This sample matches <span class="nowrap">SQLI-001</span> and <span class="nowrap">SQLI-005</span>.</p>
           </div>
-          <div class="callout-card">
-            <h4 class="callout-title">SSE Event Stream</h4>
-            <p class="callout-desc">Each blocked request is pushed to the dashboards connected to the same server process.</p>
+          <button type="button" class="btn btn-secondary" data-try aria-label="Try it: SQL injection">Try it</button>
+        </li>
+        <li class="attack" data-attack="xss" data-matches="XSS-003 XSS-008 XSS-014">
+          <div>
+            <h3>Cross-site scripting</h3>
+            <p>Markup or script that would run in another visitor’s browser: script tags, event handlers, <code>javascript:</code> links.</p>
+          </div>
+          <div class="attack-sample">
+            <code class="attack-payload">&lt;img src=x onerror=alert(1)&gt;</code>
+            <p>Rules <span class="nowrap">XSS-001</span> to <span class="nowrap">XSS-014</span>. This sample matches <span class="nowrap">XSS-003</span>, <span class="nowrap">XSS-008</span> and <span class="nowrap">XSS-014</span>.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-try aria-label="Try it: Cross-site scripting">Try it</button>
+        </li>
+        <li class="attack" data-attack="path" data-matches="PATH-001 PATH-005 PATH-006">
+          <div>
+            <h3>Path traversal</h3>
+            <p>Steps out of a folder with <code>../</code>, null bytes, and direct requests for system files. This sample hides its slashes with URL encoding.</p>
+          </div>
+          <div class="attack-sample">
+            <code class="attack-payload">..%2f..%2fetc%2fpasswd</code>
+            <p>Rules <span class="nowrap">PATH-001</span> to <span class="nowrap">PATH-009</span>. This sample matches <span class="nowrap">PATH-001</span>, <span class="nowrap">PATH-005</span> and <span class="nowrap">PATH-006</span>.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-try aria-label="Try it: Path traversal">Try it</button>
+        </li>
+        <li class="attack" data-attack="cmd" data-matches="CMDI-001 CMDI-009">
+          <div>
+            <h3>Command injection</h3>
+            <p>Shell commands joined to a value with <code>;</code>, <code>|</code> or <code>&amp;&amp;</code>, in backticks, or alone.</p>
+          </div>
+          <div class="attack-sample">
+            <code class="attack-payload">127.0.0.1; cat /etc/hosts</code>
+            <p>Rules <span class="nowrap">CMDI-001</span> to <span class="nowrap">CMDI-009</span>. This sample matches <span class="nowrap">CMDI-001</span> and <span class="nowrap">CMDI-009</span>.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-try aria-label="Try it: Command injection">Try it</button>
+        </li>
+        <li class="attack" data-attack="ssrf" data-matches="OTH-001 OTH-003">
+          <div>
+            <h3>Server-side request forgery</h3>
+            <p>Addresses that only the server should reach: cloud metadata services and private networks.</p>
+          </div>
+          <div class="attack-sample">
+            <code class="attack-payload">http://169.254.169.254/latest/meta-data/</code>
+            <p>Rules <span class="nowrap">OTH-001</span> to <span class="nowrap">OTH-004</span>. This sample matches <span class="nowrap">OTH-001</span> and <span class="nowrap">OTH-003</span>.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-try aria-label="Try it: Server-side request forgery">Try it</button>
+        </li>
+        <li class="attack" data-attack="ssti" data-matches="OTH-005">
+          <div>
+            <h3>Template injection</h3>
+            <p>Expressions that a template engine such as Jinja2 or Freemarker would evaluate.</p>
+          </div>
+          <div class="attack-sample">
+            <code class="attack-payload">{{7*7}}</code>
+            <p>Rules <span class="nowrap">OTH-005</span> and <span class="nowrap">OTH-006</span>. This sample matches <span class="nowrap">OTH-005</span>.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-try aria-label="Try it: Template injection">Try it</button>
+        </li>
+        <li class="attack" data-attack="proto" data-matches="OTH-007">
+          <div>
+            <h3>Prototype pollution</h3>
+            <p>Keys that change the base object of every JavaScript object.</p>
+          </div>
+          <div class="attack-sample">
+            <code class="attack-payload">__proto__[admin]=true</code>
+            <p>Rule <span class="nowrap">OTH-007</span>, which this sample matches.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" data-try aria-label="Try it: Prototype pollution">Try it</button>
+        </li>
+      </ul>
+
+      <div class="subsection" id="rules">
+        <h3>All rules</h3>
+        <div class="toolbar">
+          <input type="search" id="rules-search-field" class="input" placeholder="Search by ID, name or pattern" aria-label="Search rules" disabled>
+          <select id="rules-filter-severity" class="input" aria-label="Filter by level" disabled>
+            <option value="all">All levels</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <div class="table-scroll rules-table" tabindex="0" role="region" aria-label="Rules">
+          <table class="table">
+            <thead><tr><th>ID</th><th>Name</th><th>Level</th><th>Pattern</th></tr></thead>
+            <tbody id="rules-rows"><tr><td colspan="4" class="empty">Loading</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="quick-start" data-reveal>
+      <div class="section-head">
+        <h2>Quick start</h2>
+        <p>The setup script creates a virtual environment, installs the packages and writes a <code>.env</code> file. The dev script starts the app and reloads it when you change a file.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-body">
+          <div class="tabs" role="tablist" aria-label="Ways to run it">
+            <button type="button" role="tab" class="tab" id="tab-windows" aria-controls="panel-windows" aria-selected="true">Windows</button>
+            <button type="button" role="tab" class="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false">macOS, Linux and WSL</button>
+            <button type="button" role="tab" class="tab" id="tab-docker" aria-controls="panel-docker" aria-selected="false">Docker</button>
+            <button type="button" role="tab" class="tab" id="tab-vercel" aria-controls="panel-vercel" aria-selected="false">Vercel</button>
+          </div>
+          <div role="tabpanel" id="panel-windows" aria-labelledby="tab-windows">
+            <p>Needs Python 3.10 or newer. Then open <a href="http://localhost:8000">localhost:8000</a>.</p>
+            <div class="code-block"><pre tabindex="0" aria-label="Commands for Windows"><code>git clone https://github.com/obstinix/outloop-waf.git
+cd outloop-waf
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+powershell -ExecutionPolicy Bypass -File scripts\dev.ps1</code></pre></div>
+          </div>
+          <div role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" hidden>
+            <p>Needs Python 3.10 or newer. Then open <a href="http://localhost:8000">localhost:8000</a>.</p>
+            <div class="code-block"><pre tabindex="0" aria-label="Commands for macOS, Linux and WSL"><code>git clone https://github.com/obstinix/outloop-waf.git
+cd outloop-waf
+scripts/setup.sh
+scripts/dev.sh</code></pre></div>
+          </div>
+          <div role="tabpanel" id="panel-docker" aria-labelledby="tab-docker" hidden>
+            <p>Starts the app on port 8000 and reloads it when a file in <code>api/</code> changes.</p>
+            <div class="code-block"><pre tabindex="0" aria-label="Commands for Docker"><code>git clone https://github.com/obstinix/outloop-waf.git
+cd outloop-waf
+cp .env.example .env
+docker compose up --build</code></pre></div>
+            <p>The compose file also starts a Redis container. The app does not use it, because it only speaks the Upstash REST protocol.</p>
+          </div>
+          <div role="tabpanel" id="panel-vercel" aria-labelledby="tab-vercel" hidden>
+            <p>Fork the repository and import it at <a href="https://vercel.com/new">vercel.com/new</a>. <code>vercel.json</code> has the build settings, so leave the form as it is. Every push to <code>main</code> deploys. Then check the result:</p>
+            <div class="code-block"><pre tabindex="0" aria-label="Commands for Vercel"><code>python scripts/smoke.py https://your-project.vercel.app</code></pre></div>
+            <p>Set <code>WAF_ADMIN_KEY</code> in the project settings to turn the admin API on. Add Upstash Redis if the blocklist must be shared and permanent.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection" id="configuration">
+        <h3>Configuration</h3>
+        <p>Environment variables, read from <code>.env</code> by the dev script and Docker Compose. All are optional.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Environment variables">
+          <table class="table config-table">
+            <thead><tr><th>Variable</th><th>Default</th><th>Effect</th></tr></thead>
+            <tbody>
+            <tr><th scope="row"><code>WAF_ADMIN_KEY</code></th><td>not set</td><td>Turns the admin API on. Requests send the same value in the <code>X-Admin-Key</code> header. Without it, admin routes answer 503.</td></tr>
+            <tr><th scope="row"><code>ALLOWED_ORIGINS</code></th><td><code>https://outloop-waf.vercel.app, http://localhost:3000</code></td><td>Websites whose pages may call the API from a browser (CORS), separated by commas.</td></tr>
+            <tr><th scope="row"><code>UPSTASH_REDIS_REST_URL</code></th><td>not set</td><td>Address of an Upstash Redis database for the blocklist, counters, rate limits and cached scores. Needs the token as well.</td></tr>
+            <tr><th scope="row"><code>UPSTASH_REDIS_REST_TOKEN</code></th><td>not set</td><td>Token for that database.</td></tr>
+            <tr><th scope="row"><code>RATE_BURST_REQUESTS</code></th><td><code>20</code></td><td>Requests allowed from one IP address in the short window.</td></tr>
+            <tr><th scope="row"><code>RATE_BURST_SECONDS</code></th><td><code>1</code></td><td>Length of the short window.</td></tr>
+            <tr><th scope="row"><code>RATE_GLOBAL_REQUESTS</code></th><td><code>300</code></td><td>Requests allowed from one IP address in the long window.</td></tr>
+            <tr><th scope="row"><code>RATE_GLOBAL_SECONDS</code></th><td><code>60</code></td><td>Length of the long window.</td></tr>
+            <tr><th scope="row"><code>ABUSEIPDB_API_KEY</code></th><td>not set</td><td>Turns the AbuseIPDB reputation check on.</td></tr>
+            <tr><th scope="row"><code>ABUSEIPDB_THRESHOLD</code></th><td><code>85</code></td><td>Addresses with this score or a higher one are blocked. Scores go from 0 to 100.</td></tr>
+            <tr><th scope="row"><code>ENVIRONMENT</code></th><td>not set</td><td><code>production</code> writes the log as JSON. Any other value writes coloured text.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="subsection" id="api-examples">
+        <h3>API examples</h3>
+        <p>Two calls you are likely to need. The <a href="/api/docs">API reference</a> has the rest.</p>
+        <div class="examples">
+          <div>
+          <div class="tabs" role="tablist" aria-label="Languages">
+            <button type="button" role="tab" class="tab" id="tab-curl" aria-controls="panel-curl" aria-selected="true">curl</button>
+            <button type="button" role="tab" class="tab" id="tab-python" aria-controls="panel-python" aria-selected="false">Python</button>
+            <button type="button" role="tab" class="tab" id="tab-javascript" aria-controls="panel-javascript" aria-selected="false">JavaScript</button>
+          </div>
+            <div role="tabpanel" id="panel-curl" aria-labelledby="tab-curl">
+              <div class="code-block"><pre tabindex="0" aria-label="curl example"><code># Inspect a payload
+curl -G https://outloop-waf.vercel.app/api/secure/test \
+  --data-urlencode "payload=1 OR 1=1"
+
+# Block an address on your own copy
+curl -X POST http://localhost:8000/api/admin/blocklist \
+  -H "X-Admin-Key: $WAF_ADMIN_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"ip": "203.0.113.42", "reason": "scanner"}'</code></pre></div>
+            </div>
+            <div role="tabpanel" id="panel-python" aria-labelledby="tab-python" hidden>
+              <div class="code-block"><pre tabindex="0" aria-label="Python example"><code>import os
+import httpx
+
+# Inspect a payload
+response = httpx.get(
+    "https://outloop-waf.vercel.app/api/secure/test",
+    params={"payload": "1 OR 1=1"},
+)
+print(response.status_code, response.json())
+
+# Block an address on your own copy
+response = httpx.post(
+    "http://localhost:8000/api/admin/blocklist",
+    headers={"X-Admin-Key": os.environ["WAF_ADMIN_KEY"]},
+    json={"ip": "203.0.113.42", "reason": "scanner"},
+)
+print(response.status_code, response.json())</code></pre></div>
+            </div>
+            <div role="tabpanel" id="panel-javascript" aria-labelledby="tab-javascript" hidden>
+              <div class="code-block"><pre tabindex="0" aria-label="JavaScript example"><code>// Inspect a payload
+const query = new URLSearchParams({ payload: "1 OR 1=1" });
+let response = await fetch(
+  `https://outloop-waf.vercel.app/api/secure/test?${query}`
+);
+console.log(response.status, await response.json());
+
+// Block an address on your own copy
+response = await fetch("http://localhost:8000/api/admin/blocklist", {
+  method: "POST",
+  headers: {
+    "X-Admin-Key": process.env.WAF_ADMIN_KEY,
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({ ip: "203.0.113.42", reason: "scanner" }),
+});
+console.log(response.status, await response.json());</code></pre></div>
+            </div>
+          </div>
+          <div class="responses">
+            <h4>403 for the payload</h4>
+            <pre tabindex="0" aria-label="Response to the payload"><code>{
+  "error": "Forbidden",
+  "message": "Request blocked by Web Application Firewall",
+  "request_id": "REQ-20261230084512-000042",
+  "client_ip": "203.0.113.7",
+  "violations": [
+    {
+      "rule_id": "SQLI-002",
+      "rule_name": "SQL Injection: OR-based SQL injection",
+      "threat_level": "critical",
+      "matched_content": "OR 1=1"
+    }
+  ]
+}</code></pre>
+            <h4>200 for the block</h4>
+            <pre tabindex="0" aria-label="Response to the block"><code>{
+  "blocked": "203.0.113.42",
+  "reason": "scanner"
+}</code></pre>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 8. ADMINISTRATIVE WORKSPACE -->
-    <section id="admin" class="admin-workspace" data-reveal>
-      <button type="button" class="admin-header-trigger" id="admin-workspace-trigger" aria-expanded="false" aria-controls="admin-workspace-body" onclick="toggleAdminWorkspace()">
-        <span class="panel-title" style="font-size:0.8125rem; font-weight:600; display:flex; align-items:center; gap:var(--space-2)">
-          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-          WAF Administration Workspace
-        </span>
-        <span id="admin-expand-indicator" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--gray-400)">Expand ▼</span>
-      </button>
-
-      <div class="admin-panel-content" id="admin-workspace-body">
-        <!-- Credentials config -->
-        <div class="admin-form-group">
-          <label class="admin-label" for="admin-key-field">Admin Authorization Key (X-Admin-Key)</label>
-          <div class="admin-input-row" style="max-width: 500px;">
-            <input type="password" id="admin-key-field" class="text-input" placeholder="Configure WAF_ADMIN_KEY...">
-            <button class="btn btn-secondary" id="btn-toggle-key-visible" onclick="toggleAdminKeyVisibility()">Show</button>
-            <button class="btn btn-primary" onclick="saveAdminKey()">Sync key</button>
-          </div>
-          <div id="admin-key-status" class="admin-status-text">Checking credentials configuration...</div>
+    <section id="limitations" data-reveal>
+      <div class="section-head">
+        <h2>Limitations</h2>
+        <p>Pattern matching finds known shapes of attack. Keep using parameterised queries, output escaping and input validation in your own code.</p>
+      </div>
+      <div class="limits">
+        <div>
+          <h3>What it does not catch</h3>
+          <ul>
+            <li>Base64, hex, HTML entities and JSON escapes such as <code>\u003c</code>. Only URL encoding is decoded.</li>
+            <li>Attacks in headers other than Referer, Cookie and X-Forwarded-For. A payload in User-Agent passes.</li>
+            <li>System files without a rule, for example <code>file:///etc/hosts</code> and <code>/proc/self/environ</code>.</li>
+            <li>Anything in a response, such as leaked data.</li>
+            <li>Faked addresses outside Vercel. The app trusts the X-Real-IP header, so put a proxy in front that overwrites it.</li>
+          </ul>
+          <h3>What it blocks by mistake</h3>
+          <ul>
+            <li>Ordinary sentences with a word that is also a command: “find me a hotel”, “my top 10”.</li>
+            <li>Private network addresses such as <code>192.168.1.1</code>, also in admin requests.</li>
+          </ul>
         </div>
+        <div>
+          <h3>What resets without Redis</h3>
+          <p>State is then kept in the memory of one server process. A restart clears it, and on Vercel several processes can run at once, each with its own copy:</p>
+          <ul>
+            <li>the IP blocklist</li>
+            <li>the request and block counters</li>
+            <li>the rate limit windows</li>
+            <li>cached AbuseIPDB scores</li>
+          </ul>
+          <h3>What is never stored</h3>
+          <ul>
+            <li>Threat events. They go to open dashboards of the same process and are not repeated, with or without Redis.</li>
+            <li>The reason you give when you block an address.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
-        <div class="admin-grid">
-          <!-- Left: CLI console output -->
-          <div>
-            <h3 class="admin-subpanel-title">Operations Console</h3>
-            <div class="admin-action-row">
-              <button type="button" class="btn btn-secondary" data-admin-command="waf stats">waf stats</button>
-              <button type="button" class="btn btn-secondary" data-admin-command="waf blocklist">waf blocklist</button>
-              <button type="button" class="btn btn-secondary" data-admin-command="waf rules">waf rules</button>
-            </div>
-            <div id="admin-terminal"></div>
+    <section id="faq" data-reveal>
+      <div class="section-head"><h2>Questions</h2></div>
+      <div class="faq">
+        <details>
+          <summary>Can I use it in my own FastAPI app?</summary>
+          <div class="faq-answer">
+            <p>Yes. It is not on PyPI, so copy the <code>api</code> folder into your project and add the middleware:</p>
+            <div class="code-block"><pre tabindex="0" aria-label="Middleware example"><code>from fastapi import FastAPI
+
+from api.waf.engine import waf_engine
+from api.waf.middleware import WAFMiddleware
+
+app = FastAPI()
+app.add_middleware(WAFMiddleware, engine=waf_engine)</code></pre></div>
+            <p>The paths that skip inspection are in <code>BYPASS_PATHS</code> in <code>api/waf/middleware.py</code>. Change them to fit your app.</p>
           </div>
+        </details>
+        <details>
+          <summary>A normal request is blocked. What can I do?</summary>
+          <div class="faq-answer">
+            <p>Paste the text into the <a href="#playground">sandbox</a> to see which rule matched. Rule CMDI-009 is the usual cause: it blocks single words that are also commands, such as “find” or “top”. Then change the pattern in <code>api/waf/rules.py</code>, or set <code>enabled=False</code> on that rule.</p>
+          </div>
+        </details>
+        <details>
+          <summary>How do I add a rule?</summary>
+          <div class="faq-answer">
+            <p>Add a pattern and a short description to the matching list in <code>api/waf/rules.py</code>. The rule ID comes from its position, so add it at the end. Add one test that must be blocked and one that must pass, then run <code>scripts/build-terminal-files.py</code> to update the copy in the terminal.</p>
+          </div>
+        </details>
+        <details>
+          <summary>I blocked my own address. How do I get back in?</summary>
+          <div class="faq-answer">
+            <p>The blocklist applies to admin routes too, so you cannot undo it through the API. Without Redis, restart the server. With Redis, remove the address from the set <code>waf:blocked_ips</code> in the Upstash console.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Are the terminals on this page real?</summary>
+          <div class="faq-answer">
+            <p>The <code>waf</code> and <code>curl</code> commands call the API of this site. All other commands run in your browser on a small set of files that only you can see. Nothing you type is run on the server.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Can I see how much time it adds?</summary>
+          <div class="faq-answer">
+            <p><code>/api/metrics</code> has the Prometheus histogram <code>waf_response_time_seconds</code>. It measures the whole request, including your route, so compare it with your app without the middleware.</p>
+          </div>
+        </details>
+      </div>
+    </section>
 
-          <!-- Right: Perimeter Ban controls -->
-          <div id="admin-ops-controls" inert>
-            <h3 class="admin-subpanel-title">Address blocks control</h3>
-            
-            <div style="margin-bottom: var(--space-6);">
-              <label class="admin-label" for="admin-block-ip-addr">Ban Target Host IP</label>
-              <div class="admin-input-row" style="flex-direction: column; gap: var(--space-2); max-width: 380px;">
-                <input type="text" id="admin-block-ip-addr" class="text-input" placeholder="Host IP (e.g. 203.0.113.42)">
-                <input type="text" id="admin-block-ip-reason" class="text-input" aria-label="Ban reason" placeholder="Ban reason (e.g. AbuseIPDB threshold)">
-                <button class="btn btn-primary" style="align-self: start;" onclick="blockIPAddress()">Enforce Ban</button>
-              </div>
+    <section id="admin" data-reveal>
+      <div class="section-head">
+        <h2>Admin workspace</h2>
+        <p>For the owner of this copy. The key is the value of <code>WAF_ADMIN_KEY</code> on the server. It is kept in this browser until you remove it.</p>
+      </div>
+      <div class="panel">
+        <button type="button" class="panel-header panel-toggle" id="admin-toggle" aria-expanded="false" aria-controls="admin-body">
+          <span class="panel-title">Workspace</span>
+          <span id="admin-toggle-label">Open</span>
+        </button>
+        <div class="panel-body" id="admin-body" hidden>
+          <form class="key-form" id="key-form">
+            <label for="admin-key-field">Admin key</label>
+            <div class="button-row">
+              <input type="password" id="admin-key-field" class="input" autocomplete="off" aria-describedby="admin-key-status">
+              <button type="button" class="btn btn-secondary" id="btn-show-key" aria-pressed="false">Show</button>
+              <button type="submit" class="btn btn-primary">Save key</button>
+              <button type="button" class="btn btn-secondary" id="btn-remove-key" hidden>Remove key</button>
             </div>
-
+            <p class="form-status" id="admin-key-status" role="status"></p>
+          </form>
+          <div class="admin-columns">
             <div>
-              <span class="admin-label">Enforced IP Ban List</span>
-              <div class="admin-ban-table-wrapper">
-                <table class="admin-ban-table">
-                  <thead>
-                    <tr>
-                      <th>Banned IP Address</th>
-                      <th>Reason context</th>
-                      <th style="text-align: right;">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="admin-blocklist-tbody">
-                    <!-- Rendered by JS -->
-                    <tr>
-                      <td colspan="3" style="text-align: center; color: var(--gray-500);">No active perimeter address blocks.</td>
-                    </tr>
-                  </tbody>
+              <h3>Terminal</h3>
+              <div class="button-row">
+                <button type="button" class="btn btn-secondary" data-admin-command="waf stats">Statistics</button>
+                <button type="button" class="btn btn-secondary" data-admin-command="waf blocklist">Blocklist</button>
+                <button type="button" class="btn btn-secondary" data-admin-command="waf rules">Rules</button>
+              </div>
+              <div id="admin-terminal"></div>
+            </div>
+            <div id="admin-controls" inert>
+              <h3>Blocked addresses</h3>
+              <form class="block-form" id="block-form">
+                <label for="block-ip">IP address</label>
+                <input type="text" id="block-ip" class="input" placeholder="203.0.113.42" autocomplete="off" required>
+                <label for="block-reason">Reason (shown once, not stored)</label>
+                <input type="text" id="block-reason" class="input" autocomplete="off">
+                <button type="submit" class="btn btn-primary">Block address</button>
+              </form>
+              <div class="table-scroll">
+                <table class="table">
+                  <thead><tr><th>Address</th><th></th></tr></thead>
+                  <tbody id="blocklist-rows"><tr><td colspan="2" class="empty">Save the admin key to see the list.</td></tr></tbody>
                 </table>
               </div>
             </div>
-
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer data-reveal>
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <img src="/static/brand/logo-dark.svg" alt="OUTLOOP WAF" class="footer-logo" width="103" height="24">
-          <span>MIT License &copy; 2026 obstinix</span>
-          <span>FastAPI middleware. Runs on Vercel or Docker.</span>
-        </div>
-        <div class="footer-links">
-          <div class="footer-col">
-            <span class="footer-col-title">Documentation</span>
-            <a href="/api/docs" target="_blank" rel="noopener">Swagger OpenAPI</a>
-            <a href="/api/redoc" target="_blank" rel="noopener">ReDoc Schema</a>
-          </div>
-          <div class="footer-col">
-            <span class="footer-col-title">Endpoints</span>
-            <a href="/api/health" target="_blank" rel="noopener">/api/health</a>
-            <a href="/api/metrics" target="_blank" rel="noopener">/api/metrics</a>
-            <a href="/api/ready" target="_blank" rel="noopener">/api/ready</a>
-          </div>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>Channel: <span class="text-green" id="footer-build">terminal-ui-v2</span></span>
-        <span>Version: <span class="text-green" id="footer-ver">v1.0.0</span></span>
-      </div>
-    </footer>
+  </main>
 
-  </div>
-
-  <!-- 9. BOTTOM STATUS BAR -->
-  <div id="status-bar">
-    <div style="display:flex; align-items:center; gap:var(--space-2)">
-      <span>[OUTLOOP WAF v1.0.0]</span>
-      <span class="pulse-dot"></span>
-      <span style="color:var(--gray-50); font-weight:600;">ACTIVE</span>
-    </div>
-    
-    <div class="sb-metric-group">
-      <div class="sb-metric-item">REQ: <span id="sb-req">00000</span></div>
-      <span>│</span>
-      <div class="sb-metric-item">BLOCKED: <span id="sb-blocked">00000</span></div>
-      <span>│</span>
-      <div class="sb-metric-item">RULES: <span id="sb-rules">57</span></div>
-      <span>│</span>
-      <button type="button" class="sb-metric-item sb-gravity-toggle" onclick="toggleGravityState()">GRAVITY: <span id="sb-gravity-val">9.8 m/s²</span></button>
-    </div>
-
-    <div id="sb-time">00:00:00 UTC</div>
-  </div>
-
+  <!-- include partials/footer.html -->
 </body>
 </html>

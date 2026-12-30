@@ -20,7 +20,7 @@ def test_tabs_work_with_the_keyboard(page):
     for name in NAMES[1:]:
         page.keyboard.press("ArrowRight")
         assert page.locator(f"#panel-{name}").is_visible()
-        assert page.locator("[role=tabpanel]:visible").count() == 1
+        assert page.locator("#architecture-diagrams [role=tabpanel]:visible").count() == 1
 
 
 @pytest.mark.parametrize("name", NAMES)

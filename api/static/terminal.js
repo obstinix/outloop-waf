@@ -1558,13 +1558,14 @@
 
   function statusRows(stats) {
     return [
-      ["WAF Core Engine", "ACTIVE", "text-green"],
-      ["Active Rules", `${stats.total_rules} signatures loaded`],
-      ["Requests Analyzed", stats.requests_analyzed.toLocaleString("en-US")],
-      ["Threats Intercepted", stats.blocked_requests.toLocaleString("en-US")],
-      ["Perimeter Bans", `${plural(stats.blocked_ips, "IP", "IPs")} blocked`],
-      live.streamConnected ? ["Logs stream", "connected to SSE feed"] : ["Logs stream", "not connected", "text-orange"]
-    ];
+      ["Engine", "running", "text-green"],
+      ["Rules", String(stats.total_rules)],
+      ["Requests inspected", stats.requests_analyzed.toLocaleString("en-US")],
+      ["Requests blocked", stats.blocked_requests.toLocaleString("en-US")],
+      ["Blocked addresses", String(stats.blocked_ips)],
+      ["State", stats.backend === "redis" ? "in Redis" : "in memory, cleared by a restart"],
+      live.streamConnected ? ["Threat stream", "connected"] : ["Threat stream", "not connected", "text-orange"]
+    ].map(([label, value, style]) => [label.padEnd(20), value, style]);
   }
 
   async function wafStatus(ctx, args) {
@@ -1572,7 +1573,7 @@
     const rows = statusRows(stats);
     if (!args.includes("--live") || !ctx.tty) {
       rows.forEach(([label, value, style]) => {
-        ctx.out(`● ${label}: `);
+        ctx.out(label);
         ctx.line(value, style);
       });
       return 0;
@@ -1580,7 +1581,7 @@
     // Live values are updated in place. Nothing around them moves: not the
     // scrollback, and not the line being typed.
     const values = rows.map(([label, value, style]) => {
-      ctx.out(`● ${label}: `);
+      ctx.out(label);
       const span = ctx.terminal.write(value, style);
       ctx.out("\n");
       return span;
@@ -1671,10 +1672,10 @@
     const stats = await live.refresh(ctx.signal);
     const levels = LEVELS.map((level) => `${level} ${stats.rules_by_level[level]}`).join(", ");
     [
-      ["requests analyzed", stats.requests_analyzed], ["requests blocked", stats.blocked_requests],
-      ["blocked IPs", stats.blocked_ips], ["rules", `${stats.total_rules} (${levels})`],
-      ["state store", stats.backend], ["server uptime", `${Math.round(stats.uptime_seconds)} s`]
-    ].forEach(([label, value]) => ctx.line(`${label.padEnd(18)} ${value}`));
+      ["Requests inspected", stats.requests_analyzed], ["Requests blocked", stats.blocked_requests],
+      ["Blocked addresses", stats.blocked_ips], ["Rules", `${stats.total_rules} (${levels})`],
+      ["State", stats.backend], ["Server uptime", `${Math.round(stats.uptime_seconds)} s`]
+    ].forEach(([label, value]) => ctx.line(label.padEnd(20) + value));
     return 0;
   }
 

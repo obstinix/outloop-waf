@@ -46,14 +46,14 @@ class Term:
 def term(open_page):
     page = open_page()
     term = Term(page).ready()
-    wait_until(page, "document.querySelector('#hero-terminal .term-output').innerText.includes('Logs stream')")
+    wait_until(page, "document.querySelector('#hero-terminal .term-output').innerText.includes('Threat stream')")
     return term.ready()
 
 
 def test_hero_starts_with_live_status(term):
     assert "waf status --live" in term.text
-    assert "57 signatures loaded" in term.text
-    assert "connected to SSE feed" in term.text
+    assert re.search(r"Rules\s+57\n", term.text)
+    assert re.search(r"Threat stream\s+connected", term.text)
     assert term.prompt.inner_text() == "root@outloop-waf:~$ "
 
 
@@ -114,7 +114,7 @@ def test_nano_edits_a_file(term):
 def test_changes_survive_a_reload_until_reset(term):
     term.run("echo kept > kept.txt; rm README.md; rm -r payloads")
     term.page.reload()
-    wait_until(term.page, "document.querySelector('#hero-terminal .term-output').innerText.includes('Logs stream')")
+    wait_until(term.page, "document.querySelector('#hero-terminal .term-output').innerText.includes('Threat stream')")
     term.ready()
     assert term.run("cat kept.txt") == "kept"
     assert set(term.run("ls").split()) == {"kept.txt", "scripts"}
@@ -189,7 +189,7 @@ def test_live_refresh_keeps_the_typed_line_and_scrollback(term):
     page = term.page
     term.run("echo marker")
     page.keyboard.type("half a comm")
-    count = "document.querySelector('#hero-terminal').innerText.match(/Requests Analyzed: ([\\d,]+)/)[1]"
+    count = "document.querySelector('#hero-terminal').innerText.match(/Requests inspected\\s+([\\d,]+)/)[1]"
     before = page.evaluate(count)
     page.evaluate("Outloop.live.refresh().then(() => Outloop.live.refresh())")
     assert page.evaluate(count) != before
@@ -265,13 +265,13 @@ def test_admin_login_is_masked_and_not_in_history(term):
 def test_threat_terminal_follows_the_live_stream(open_page):
     page = open_page()
     hero = Term(page).ready()
-    wait_until(page, "document.querySelector('#hero-terminal').innerText.includes('Logs stream')")
+    wait_until(page, "document.querySelector('#hero-terminal').innerText.includes('Threat stream')")
     hero.ready()
     threats = Term(page, "threat")
     wait_until(page, "document.querySelector('#threat-terminal').innerText.includes('tail -f')")
     hero.run("waf inspect '<iframe>'")
     wait_until(page, "document.querySelector('#threat-terminal').innerText.includes('XSS-004')")
-    row = page.locator("#soc-threat-logs-body tr", has_text="XSS-004")
+    row = page.locator("#threat-rows tr", has_text="XSS-004")
     assert "127.0.0.1" in row.inner_text()
     assert "Iframe injection" in row.inner_text()
     threats.input.focus()
@@ -284,19 +284,19 @@ def test_sandbox_presets_type_into_the_terminal(open_page):
     page = open_page()
     sandbox = Term(page, "sandbox").ready("inspect>")
     page.locator("[data-preset=xss]").click()
-    verdict = page.locator("#inspector-verdict-pane")
-    wait_until(page, "document.querySelector('#inspector-verdict-pane').innerText.includes('BLOCKED')")
+    verdict = page.locator("#verdict-pane")
+    wait_until(page, "document.querySelector('#verdict-pane').innerText.includes('Blocked (403)')")
     assert "XSS-001" in verdict.inner_text()
     assert "<script>fetch(" in sandbox.text
-    assert "blocked" in page.locator("#step-verdict").get_attribute("class")
+    assert page.locator("#step-verdict").get_attribute("data-state") == "blocked"
     page.locator("[data-preset=clean]").click()
-    wait_until(page, "document.querySelector('#inspector-verdict-pane').innerText.includes('ALLOWED')")
+    wait_until(page, "document.querySelector('#verdict-pane').innerText.includes('Allowed (200)')")
 
 
 def test_phone_keyboard_keys(open_page):
     page = open_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
     term = Term(page).ready()
-    wait_until(page, "document.querySelector('#hero-terminal').innerText.includes('Logs stream')")
+    wait_until(page, "document.querySelector('#hero-terminal').innerText.includes('Threat stream')")
     term.ready()
     term.output.tap()
     page.keyboard.type("cat REA")
