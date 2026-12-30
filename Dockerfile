@@ -11,4 +11,5 @@ COPY api/ ./api/
 
 EXPOSE 8000
 
-CMD ["uvicorn", "api.index:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+# Give an open event stream one second, or a reload would wait for it for ever
+CMD ["uvicorn", "api.index:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--timeout-graceful-shutdown", "1"]

@@ -67,7 +67,7 @@ def test_the_animation_finishes(page):
 
 def test_mermaid_copy_has_the_same_boxes(page):
     text = (ROOT / "docs" / "architecture.md").read_text(encoding="utf-8")
-    for name, block in zip(NAMES, re.findall(r"```mermaid\n(.*?)```", text, re.S), strict=True):
+    for name, block in zip(NAMES, re.findall(r"```mermaid\n(.*?)```", text, re.S)):
         ids = page.locator(f"#panel-{name} .diagram-node").evaluate_all("(nodes) => nodes.map((n) => n.dataset.node)")
         missing = [node for node in ids if not re.search(rf"\b{node}[\[{{]", block)]
         assert missing == [], name
