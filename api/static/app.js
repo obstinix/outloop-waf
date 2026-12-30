@@ -83,6 +83,15 @@ const PLAYGROUND_PAYLOADS = {
   }
 };
 
+// ── OPTIONAL ANIMATION ──────────────────────────────────────────────
+// GSAP only decorates the page. If the file is blocked, slow or the visitor
+// prefers reduced motion, everything is shown at once instead.
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function canAnimate() {
+  return Boolean(window.gsap) && !REDUCED_MOTION.matches;
+}
+
 // ── WAF API WRAPPER CLIENT ──────────────────────────────────────────
 const WAF_API = {
   getHeaders() {
@@ -146,7 +155,12 @@ async function runBootSequence() {
     feed.appendChild(row);
     
     // Animate item entry
-    gsap.to(row, { opacity: 1, y: 0, duration: 0.2 });
+    if (canAnimate()) {
+      gsap.to(row, { opacity: 1, y: 0, duration: 0.2 });
+    } else {
+      row.style.opacity = "1";
+      row.style.transform = "none";
+    }
 
     let stepSuccess = true;
     try {
@@ -183,18 +197,18 @@ async function runBootSequence() {
 
   // Complete Boot
   await new Promise(resolve => setTimeout(resolve, 400));
-  gsap.to("#boot-loader", {
-    opacity: 0,
-    duration: 0.4,
-    ease: "power2.out",
-    onComplete: () => {
-      document.getElementById("boot-loader").style.display = "none";
-      WAF_STATE.isBooted = true;
-      initDashboardAnimations();
-      // Start regular metric sync
-      startMetricSyncTimer();
-    }
-  });
+  const finishBoot = () => {
+    document.getElementById("boot-loader").style.display = "none";
+    WAF_STATE.isBooted = true;
+    initDashboardAnimations();
+    // Start regular metric sync
+    startMetricSyncTimer();
+  };
+  if (canAnimate()) {
+    gsap.to("#boot-loader", { opacity: 0, duration: 0.4, ease: "power2.out", onComplete: finishBoot });
+  } else {
+    finishBoot();
+  }
 }
 
 // ── 2. LIVE CONSOLE UTILITIES ────────────────────────────────────────
@@ -285,7 +299,7 @@ function animateMetricCounters() {
     const el = document.getElementById(item.elId);
     if (!el) return;
 
-    if (item.prev !== item.val) {
+    if (item.prev !== item.val && canAnimate()) {
       gsap.fromTo({ value: item.prev }, {
         value: item.val,
         duration: 1.0,
@@ -495,7 +509,7 @@ async function analyzeSandboxPayload() {
       // Build detailed violations log
       let auditLog = `<div class="inspector-label-row"><span class="inspector-label">Verdict:</span><span class="inspector-val text-red font-mono" style="font-weight:600;">BLOCKED (403)</span></div>`;
       auditLog += `<div class="inspector-label-row"><span class="inspector-label">Request ID:</span><span class="inspector-val">${data.request_id || "REQ-UNKNOWN"}</span></div>`;
-      auditLog += `<div class="inspector-label-row"><span class="inspector-label">Client IP:</span><span class="inspector-val">${data.client_ip || "127.0.0.1"}</span></div>`;
+      auditLog += `<div class="inspector-label-row"><span class="inspector-label">Client IP:</span><span class="inspector-val">${data.client_ip || "unknown"}</span></div>`;
       
       if (data.violations && data.violations.length > 0) {
         auditLog += `<div class="preset-group-title" style="margin-top:var(--space-3)">Triggered Signatures</div>`;
@@ -599,6 +613,11 @@ function initThreatStreamListener() {
     appendLiveThreatLog(data);
   };
 
+  // The server pings every 30 seconds so that a quiet stream is not mistaken for a dead one
+  threatStreamSource.addEventListener('ping', () => {
+    lastStreamActivity = Date.now();
+  });
+
   // Watch for silent periods (if stream hangs)
   if (!streamPulseChecker) {
     streamPulseChecker = setInterval(() => {
@@ -615,11 +634,8 @@ function logThreatStreamSystemMessage(status, message, isError = false) {
   const tbody = document.getElementById("soc-threat-logs-body");
   if (!tbody) return;
 
-  // Clear system-message rows if connecting
-  if (status === "CONNECTED") {
-    const oldSysRows = tbody.querySelectorAll(".sys-msg-row");
-    oldSysRows.forEach(r => r.remove());
-  }
+  // Only the latest connection state is useful
+  tbody.querySelectorAll(".sys-msg-row").forEach(r => r.remove());
 
   const row = document.createElement("tr");
   row.className = "sys-msg-row";
@@ -640,14 +656,12 @@ function appendLiveThreatLog(threat) {
   if (placeholder) placeholder.remove();
 
   const tr = document.createElement("tr");
-  tr.style.opacity = "0";
 
-  const timeStr = formatISOTime(threat.timestamp || new Date().toISOString());
-  const severity = (threat.threat_level || 'critical').toLowerCase();
-  const ruleId = threat.rule_id || 'RULE';
-  const ruleName = threat.rule_name || 'Web Attack Intercepted';
-  const ip = threat.client_ip || '127.0.0.1';
-  const path = threat.path || '/';
+  const timeStr = formatISOTime(threat.timestamp);
+  const severity = threat.threat_level;
+  const ruleId = threat.rule_id;
+  const ruleName = threat.rule_name;
+  const ip = threat.client_ip;
 
   tr.innerHTML = `
     <td style="color:var(--gray-400); white-space:nowrap;">${timeStr}</td>
@@ -660,10 +674,12 @@ function appendLiveThreatLog(threat) {
   tbody.prepend(tr);
 
   // Smooth slide-in transition
-  gsap.fromTo(tr, 
-    { opacity: 0, x: -10 },
-    { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }
-  );
+  if (canAnimate()) {
+    gsap.fromTo(tr,
+      { opacity: 0, x: -10 },
+      { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }
+    );
+  }
 
   // Keep log size bounded (max 50 rows in DOM)
   while (tbody.children.length > 50) {
@@ -752,6 +768,7 @@ const adminBody = document.getElementById("admin-workspace-body");
 
 function toggleAdminWorkspace() {
   const active = adminTrigger.classList.toggle("active");
+  adminTrigger.setAttribute("aria-expanded", String(active));
   adminTrigger.querySelector("#admin-expand-indicator").textContent = active ? "Collapse ▲" : "Expand ▼";
   adminBody.classList.toggle("active", active);
   
@@ -922,8 +939,9 @@ function getLevelBadgeClass(lvl) {
 }
 
 function initDashboardAnimations() {
+  if (!canAnimate() || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
-  
+
   // Fade and slide in layout elements as they enter viewport
   gsap.utils.toArray('[data-reveal]').forEach(el => {
     gsap.fromTo(el, 
@@ -944,9 +962,29 @@ function initDashboardAnimations() {
 }
 
 // ── 10. SETUP & INITIALIZATION ───────────────────────────────────────
+function initMobileMenu() {
+  const button = document.getElementById("menu-toggle-btn");
+  const overlay = document.getElementById("mobile-nav-overlay");
+  const setOpen = (open) => {
+    overlay.classList.toggle("active", open);
+    button.setAttribute("aria-expanded", String(open));
+  };
+  button.addEventListener("click", () => setOpen(!overlay.classList.contains("active")));
+  overlay.addEventListener("click", (event) => {
+    if (event.target.closest("a")) setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && overlay.classList.contains("active")) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   // Start Boot Sequence
   setTimeout(runBootSequence, 100);
+  initMobileMenu();
 
   // Set up UTC clock refresh
   setInterval(() => {

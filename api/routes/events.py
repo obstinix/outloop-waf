@@ -27,7 +27,9 @@ async def threat_event_stream(engine: WAFEngine = Depends(get_engine), test: boo
                     event = await asyncio.wait_for(q.get(), timeout=30.0)
                     yield f"data: {json.dumps(event)}\n\n"
                 except (asyncio.TimeoutError, TimeoutError):
-                    yield ": keepalive\n\n"  # SSE keepalive comment
+                    # A named event, not a comment: EventSource hides comments, and the
+                    # dashboard reconnects when it has heard nothing for 45 seconds.
+                    yield "event: ping\ndata: {}\n\n"
         finally:
             engine.unsubscribe(q)
 
@@ -39,5 +41,3 @@ async def threat_event_stream(engine: WAFEngine = Depends(get_engine), test: boo
             "X-Accel-Buffering": "no",
         }
     )
-
-

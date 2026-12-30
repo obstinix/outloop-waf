@@ -6,17 +6,15 @@
   <meta name="description" content="OUTLOOP WAF — Enterprise-grade Web Application Firewall and SOC dashboard.">
   <title>OUTLOOP WAF // Security Operations Center</title>
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- GSAP & ScrollTrigger (Allowed by Vercel CSP via cdnjs) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-
-  <!-- Decoupled Styling -->
+  <!-- Everything is served from this site: no CDN, no third-party fonts. -->
+  <link rel="preload" href="/static/vendor/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/vendor/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
+
+  <!-- Animation is optional: app.js works without either of these files. -->
+  <script defer src="/static/vendor/gsap/gsap.min.js"></script>
+  <script defer src="/static/vendor/gsap/ScrollTrigger.min.js"></script>
+  <script defer src="/static/app.js"></script>
 </head>
 <body>
 
@@ -51,26 +49,26 @@
         <li><a href="#rules">Signature Explorer</a></li>
         <li><a href="#pipeline">Architecture</a></li>
         <li><a href="#admin">Workspace</a></li>
-        <li><a href="https://github.com/obstinix/outloop-waf" target="_blank" class="github-btn">
+        <li><a href="https://github.com/obstinix/outloop-waf" target="_blank" rel="noopener" class="github-btn">
           <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
           </svg>
           GitHub
         </a></li>
       </ul>
-      <div class="hamburger-btn" id="menu-toggle-btn">[≡]</div>
+      <button type="button" class="hamburger-btn" id="menu-toggle-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav-overlay">[≡]</button>
     </div>
   </header>
 
   <!-- Mobile nav overlay -->
   <div class="mobile-nav-overlay" id="mobile-nav-overlay">
     <ul class="mobile-nav-links">
-      <li><a href="#metrics" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Overview</a></li>
-      <li><a href="#playground" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Playground</a></li>
-      <li><a href="#threats" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Threat Stream</a></li>
-      <li><a href="#rules" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Signatures</a></li>
-      <li><a href="#pipeline" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Pipeline</a></li>
-      <li><a href="#admin" onclick="document.getElementById('mobile-nav-overlay').classList.remove('active')">Workspace</a></li>
+      <li><a href="#metrics">Overview</a></li>
+      <li><a href="#playground">Playground</a></li>
+      <li><a href="#threats">Threat Stream</a></li>
+      <li><a href="#rules">Signatures</a></li>
+      <li><a href="#pipeline">Pipeline</a></li>
+      <li><a href="#admin">Workspace</a></li>
     </ul>
   </div>
 
@@ -492,7 +490,7 @@
 
     <!-- 8. ADMINISTRATIVE WORKSPACE -->
     <section id="admin" class="admin-workspace" data-reveal>
-      <div class="admin-header-trigger" id="admin-workspace-trigger" onclick="toggleAdminWorkspace()">
+      <button type="button" class="admin-header-trigger" id="admin-workspace-trigger" aria-expanded="false" aria-controls="admin-workspace-body" onclick="toggleAdminWorkspace()">
         <span class="panel-title" style="font-size:0.8125rem; font-weight:600; display:flex; align-items:center; gap:var(--space-2)">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -500,7 +498,7 @@
           WAF Administration Workspace
         </span>
         <span id="admin-expand-indicator" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--gray-400)">Expand ▼</span>
-      </div>
+      </button>
 
       <div class="admin-panel-content" id="admin-workspace-body">
         <!-- Credentials config -->
@@ -575,14 +573,14 @@
         <div class="footer-links">
           <div class="footer-col">
             <span class="footer-col-title">Documentation</span>
-            <a href="/api/docs" target="_blank">Swagger OpenAPI</a>
-            <a href="/api/redoc" target="_blank">ReDoc Schema</a>
+            <a href="/api/docs" target="_blank" rel="noopener">Swagger OpenAPI</a>
+            <a href="/api/redoc" target="_blank" rel="noopener">ReDoc Schema</a>
           </div>
           <div class="footer-col">
             <span class="footer-col-title">Endpoints</span>
-            <a href="/api/health" target="_blank">/api/health</a>
-            <a href="/api/metrics" target="_blank">/api/metrics</a>
-            <a href="/api/ready" target="_blank">/api/ready</a>
+            <a href="/api/health" target="_blank" rel="noopener">/api/health</a>
+            <a href="/api/metrics" target="_blank" rel="noopener">/api/metrics</a>
+            <a href="/api/ready" target="_blank" rel="noopener">/api/ready</a>
           </div>
         </div>
       </div>
@@ -609,13 +607,11 @@
       <span>│</span>
       <div class="sb-metric-item">RULES: <span id="sb-rules">57</span></div>
       <span>│</span>
-      <div class="sb-metric-item sb-gravity-toggle" onclick="toggleGravityState()">GRAVITY: <span id="sb-gravity-val">9.8 m/s²</span></div>
+      <button type="button" class="sb-metric-item sb-gravity-toggle" onclick="toggleGravityState()">GRAVITY: <span id="sb-gravity-val">9.8 m/s²</span></button>
     </div>
 
     <div id="sb-time">00:00:00 UTC</div>
   </div>
 
-  <!-- Decoupled Controller Script -->
-  <script src="/static/app.js"></script>
 </body>
 </html>

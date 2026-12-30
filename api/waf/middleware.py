@@ -5,8 +5,10 @@ FastAPI middleware that intercepts and analyzes all incoming requests
 for potential security threats before they reach application handlers.
 """
 
+import re
 from collections.abc import Callable
-from typing import cast
+from datetime import datetime, timezone
+from typing import Any, cast
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
@@ -26,6 +28,14 @@ TRUSTED_PROXIES = {
 }
 
 
+# The sandbox shows visitors which rules their own payload matched. Every other
+# route keeps that to itself, because it would help an attacker tune a payload.
+SANDBOX_PATH = "/api/secure/test"
+
+# Plain asset paths only: anything with ".." or unusual characters is inspected
+STATIC_ASSET = re.compile(r"/static/(?!.*\.\.)[\w./-]+")
+
+
 class WAFMiddleware(BaseHTTPMiddleware):
     """
     Web Application Firewall Middleware
@@ -43,9 +53,7 @@ class WAFMiddleware(BaseHTTPMiddleware):
         "/favicon.ico",
         "/api/events/threats",
         "/api/metrics",
-        "/static/style.css",
         "/api/static/style.css",
-        "/static/app.js",
         "/api/static/app.js"
     }
 
@@ -105,7 +113,33 @@ class WAFMiddleware(BaseHTTPMiddleware):
 
     def _should_bypass(self, path: str) -> bool:
         """Check if request path should bypass WAF inspection."""
-        return path in self.BYPASS_PATHS or path.startswith("/api/docs")
+        return (
+            path in self.BYPASS_PATHS
+            or path.startswith("/api/docs")
+            or STATIC_ASSET.fullmatch(path) is not None
+        )
+
+    def _emit_block_event(
+        self,
+        request: Request,
+        client_ip: str,
+        request_id: str,
+        rule_id: str,
+        rule_name: str,
+        threat_level: str
+    ) -> None:
+        """Publish a blocked request to the live threat stream."""
+        self.engine.emit_threat_event({
+            "type": "threat",
+            "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+            "request_id": request_id,
+            "client_ip": client_ip,
+            "method": request.method,
+            "path": request.url.path[:200],
+            "rule_id": rule_id,
+            "rule_name": rule_name,
+            "threat_level": threat_level
+        })
 
     async def dispatch(
         self,
@@ -159,8 +193,6 @@ class WAFMiddleware(BaseHTTPMiddleware):
 
         # AbuseIPDB Threat Intelligence IP lookup
         if not path.startswith("/api/admin"):
-            from datetime import datetime
-
             from api.core.abuseipdb import ABUSEIPDB_THRESHOLD, abuse_ipdb_client
 
             score = await abuse_ipdb_client.get_abuse_score(client_ip)
@@ -170,19 +202,22 @@ class WAFMiddleware(BaseHTTPMiddleware):
                     f"Score: {score}% (Threshold: {ABUSEIPDB_THRESHOLD}%)"
                 )
 
+                abuse_request_id = f"REQ-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-ABUSE"
+
                 self.engine.increment_blocked_counter()
-                self.engine.emit_threat_event({
-                    "ip": client_ip,
-                    "rule": f"AbuseIPDB Threat Intelligence (Score: {score}%)",
-                    "path": path
-                })
+                self._emit_block_event(
+                    request,
+                    client_ip,
+                    abuse_request_id,
+                    rule_id="ABUSEIPDB",
+                    rule_name=f"AbuseIPDB Threat Intelligence (Score: {score}%)",
+                    threat_level=ThreatLevel.HIGH.value
+                )
 
                 # Prometheus metrics
                 requests_total.labels(method=request.method, status="403").inc()
                 blocked_total.labels(rule="AbuseIPDB").inc()
                 response_time.observe(time.perf_counter() - start_time)
-
-                abuse_request_id = f"REQ-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}-ABUSE"
 
                 return JSONResponse(
                     status_code=403,
@@ -215,7 +250,8 @@ class WAFMiddleware(BaseHTTPMiddleware):
 
         # Block if threat detected
         if assessment.is_threat:
-            rule_name = assessment.violations[0]["rule_name"] if assessment.violations else "Blocked IP"
+            first_violation = assessment.violations[0]
+            rule_name = first_violation["rule_name"]
 
             # Log the block (structured in prod, standard string in dev)
             import os
@@ -240,11 +276,14 @@ class WAFMiddleware(BaseHTTPMiddleware):
             # Determine blocking behavior based on threat level
             if assessment.threat_level in [ThreatLevel.CRITICAL, ThreatLevel.HIGH]:
                 self.engine.increment_blocked_counter()
-                self.engine.emit_threat_event({
-                    "ip": context.client_ip,
-                    "rule": rule_name,
-                    "path": path
-                })
+                self._emit_block_event(
+                    request,
+                    client_ip,
+                    assessment.request_id,
+                    rule_id=first_violation["rule_id"],
+                    rule_name=rule_name,
+                    threat_level=first_violation["threat_level"]
+                )
 
                 # Prometheus metrics
                 requests_total.labels(method=request.method, status="403").inc()
@@ -253,13 +292,18 @@ class WAFMiddleware(BaseHTTPMiddleware):
                     rule_hits.labels(rule_name=violation["rule_name"]).inc()
                 response_time.observe(time.perf_counter() - start_time)
 
+                content: dict[str, Any] = {
+                    "error": "Forbidden",
+                    "message": "Request blocked by Web Application Firewall",
+                    "request_id": assessment.request_id
+                }
+                if path == SANDBOX_PATH:
+                    content["client_ip"] = client_ip
+                    content["violations"] = assessment.violations
+
                 return JSONResponse(
                     status_code=403,
-                    content={
-                        "error": "Forbidden",
-                        "message": "Request blocked by Web Application Firewall",
-                        "request_id": assessment.request_id
-                    },
+                    content=content,
                     headers={
                         "X-WAF-Block": "true",
                         "X-WAF-Request-ID": assessment.request_id

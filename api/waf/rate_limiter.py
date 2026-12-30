@@ -41,7 +41,7 @@ class RateLimiter:
         pipeline.zcard(key)
         pipeline.zadd(key, {str(now): now})
         pipeline.expire(key, window * 2)
-        results = pipeline.execute()
+        results = pipeline.exec()
         current_count = results[1]
         return bool(current_count >= max_req)
 

@@ -1,19 +1,20 @@
 """
-OUTERLOOP WAF - FastAPI Entry Point
+OUTLOOP WAF - FastAPI Entry Point
 
 Perimeter-Grade Web Attack Protection with middleware-based request inspection.
 Configured for Vercel serverless deployment.
 """
 
+import mimetypes
 import os
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from api.core import assets
 from api.routes import admin, events, gravity, health, metrics, secure
 from api.utils.logger import get_logger
 from api.waf.engine import waf_engine
@@ -21,9 +22,7 @@ from api.waf.middleware import WAFMiddleware
 
 logger = get_logger(__name__)
 
-# Get the directory where this file is located
-BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static"
+STATIC_DIR = assets.STATIC_DIR
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -36,7 +35,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="OUTERLOOP WAF",
+    title="OUTLOOP WAF",
     description="Perimeter-Grade Web Attack Protection with middleware-based request inspection",
     version="1.0.0",
     docs_url="/api/docs",
@@ -48,7 +47,7 @@ app = FastAPI(
 # CORS configuration for frontend integration
 ALLOWED_ORIGINS = os.getenv(
     "ALLOWED_ORIGINS",
-    "https://outerloop-waf.vercel.app,http://localhost:3000"
+    "https://outloop-waf.vercel.app,http://localhost:3000"
 ).split(",")
 
 app.add_middleware(
@@ -70,17 +69,28 @@ app.include_router(admin.router)
 app.include_router(events.router)
 app.include_router(metrics.router)
 
-# Serve static assets (CSS, JS, images)
-@app.api_route("/static/style.css", methods=["GET", "HEAD"], response_class=FileResponse)
-@app.api_route("/api/static/style.css", methods=["GET", "HEAD"], response_class=FileResponse)
-async def serve_css():
-    """Serve the main stylesheet with explicit MIME type."""
-    return FileResponse(STATIC_DIR / "style.css", media_type="text/css")
+# Serve static assets (CSS, JS, fonts, images). The system MIME table is not
+# reliable everywhere (Windows maps .js to text/plain), so set the types we use.
+for _type, _suffix in {
+    "text/css": ".css",
+    "application/javascript": ".js",
+    "application/json": ".json",
+    "image/svg+xml": ".svg",
+    "font/woff2": ".woff2",
+}.items():
+    mimetypes.add_type(_type, _suffix)
 
 
-@app.api_route("/static/app.js", methods=["GET", "HEAD"], response_class=FileResponse)
-@app.api_route("/api/static/app.js", methods=["GET", "HEAD"], response_class=FileResponse)
-async def serve_js():
+@app.api_route("/static/style.css", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/api/static/style.css", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_css() -> Response:
+    """Serve the main stylesheet with versioned font links."""
+    return Response(assets.render("style.css"), media_type="text/css")
+
+
+@app.api_route("/static/app.js", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/api/static/app.js", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_js() -> FileResponse:
     """Serve the main controller script with explicit MIME type."""
     return FileResponse(STATIC_DIR / "app.js", media_type="application/javascript")
 
@@ -94,23 +104,16 @@ async def get_version():
     return {"version": "1.0.0", "build": "terminal-ui-v2"}
 
 
-@app.get("/", response_class=HTMLResponse)
-async def serve_frontend():
-    """Serve the main frontend page with cache-busting headers."""
-    index_path = STATIC_DIR / "index.html"
-    if index_path.exists():
-        return FileResponse(
-            index_path,
-            media_type="text/html",
-            headers={
-                "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
-                "Pragma": "no-cache",
-                "Expires": "0"
-            }
-        )
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+async def serve_frontend() -> HTMLResponse:
+    """Serve the dashboard. The page is never cached, the assets it links to always are."""
     return HTMLResponse(
-        content="<h1>WAF API</h1><p>Frontend not found. Visit <a href='/api/docs'>/api/docs</a> for API documentation.</p>",
-        status_code=200
+        assets.render("index.html"),
+        headers={
+            "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+            "Pragma": "no-cache",
+            "Expires": "0"
+        }
     )
 
 

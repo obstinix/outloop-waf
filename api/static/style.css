@@ -1,5 +1,30 @@
 /* ── OUTLOOP WAF — ENTERPRISE SECURITY DESIGN SYSTEM ──────────────── */
 
+/* ── FONTS (self-hosted, see vendor/fonts) ────────────────────────── */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url('/static/vendor/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/static/vendor/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+}
+/* Arrows, box drawing and status glyphs */
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/static/vendor/fonts/jetbrains-mono-extra-wght-normal.woff2') format('woff2');
+  unicode-range: U+2010, U+2021, U+2030, U+2190, U+2192, U+2194-2199, U+2200-22FF, U+2302-2325, U+23FB-23FE, U+2500-25FF, U+26A0-26A1, U+2715, U+276E-2771;
+}
+
 :root {
   /* Fonts */
   --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -99,6 +124,12 @@ button, input, select, textarea {
   background: none;
   border: none;
   outline: none;
+}
+
+/* The reset above removes outlines, so keyboard focus needs its own */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* Custom Scrollbar styling */
@@ -532,7 +563,7 @@ header {
 
 .command-center-grid {
   display: grid;
-  grid-template-columns: 45% 55%;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
   gap: var(--space-8);
   align-items: start;
 }
@@ -678,7 +709,7 @@ header {
 /* ── 4. INTERACTIVE ATTACK PLAYGROUND ─────────────────────────────── */
 .playground-grid {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 240px minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
 }
@@ -790,7 +821,7 @@ header {
 
 .inspector-grid {
   display: grid;
-  grid-template-columns: 40% 60%;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
   border-top: 1px solid var(--gray-800);
 }
 
@@ -904,7 +935,7 @@ header {
 /* ── 5. THREAT OPERATIONS CENTER (SOC) ────────────────────────────── */
 .threat-soc-grid {
   display: grid;
-  grid-template-columns: 65% 35%;
+  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
   gap: var(--space-6);
   align-items: start;
 }
@@ -1192,6 +1223,8 @@ header {
 }
 
 .admin-header-trigger {
+  width: 100%;
+  text-align: left;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1411,7 +1444,7 @@ footer {
 /* Tablet: <= 1024px */
 @media (max-width: 1024px) {
   .command-center-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
   .hero-console-panel {
@@ -1430,7 +1463,7 @@ footer {
     border-bottom: none;
   }
   .playground-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .playground-left {
     flex-direction: row;
@@ -1442,10 +1475,10 @@ footer {
     justify-content: center;
   }
   .threat-soc-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .admin-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
 }
@@ -1480,6 +1513,33 @@ footer {
   }
   .sb-metric-group {
     display: none;
+  }
+  .inspector-grid,
+  .architecture-callout-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .inspector-pane {
+    height: auto;
+    max-height: 320px;
+  }
+  .inspector-pane:first-child {
+    border-right: none;
+    border-bottom: 1px solid var(--gray-800);
+  }
+  .architecture-svg-wrapper {
+    padding: var(--space-4);
+  }
+  /* Wide tables scroll inside their own box, never the page */
+  .soc-table-wrapper,
+  .rules-explorer-table-wrapper,
+  .admin-ban-table-wrapper {
+    overflow-x: auto;
+  }
+  .soc-table {
+    min-width: 560px;
+  }
+  .rules-explorer-table {
+    min-width: 640px;
   }
 }
 

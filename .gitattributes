@@ -1,0 +1,6 @@
+* text=auto
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.woff2 binary
+*.png binary
+api/static/vendor/** -diff -text
