@@ -135,3 +135,21 @@ def test_python_example_works(client: TestClient, monkeypatch):
     assert [answer.status_code for answer in answers] == [403, 200]
     assert answers[0].json()["violations"][0]["rule_id"] == "SQLI-002"
     assert answers[1].json() == {"blocked": "203.0.113.42", "reason": "scanner"}
+
+
+def test_readme_diagrams_match_the_architecture_document():
+    blocks = [re.findall(r"```mermaid\n.*?```", (ROOT / name).read_text(encoding="utf-8"), re.S) for name in ("README.md", "docs/architecture.md")]
+    assert blocks[0] == blocks[1]
+    assert len(blocks[0]) == 4
+
+
+def test_readme_lists_every_endpoint_and_variable():
+    from api.index import app
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for path in app.openapi()["paths"]:
+        assert f"`{path}" in readme, path
+    for name in re.findall(r'<th scope="row"><code>([A-Z_]+)</code>', PAGE):
+        assert f"| `{name}` |" in readme
+    for link in re.findall(r"\]\((?!http|#)([^)]+)\)", readme):
+        assert (ROOT / link).exists(), link
