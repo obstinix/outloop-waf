@@ -119,7 +119,7 @@ ENGINE_STATS_EXAMPLE = {
 
 
 class EngineStats(BaseModel):
-    requests_analyzed: int = Field(description="Every request the middleware counted, including paths it does not inspect")
+    requests_analyzed: int = Field(description="Requests to inspected paths, including rate-limited ones")
     blocked_requests: int
     blocked_ips: int
     backend: Literal["redis", "memory"] = Field(description="Where the counters and the blocklist are stored")

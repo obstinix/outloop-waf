@@ -54,9 +54,9 @@
       groups: [["WAF ENGINE", 296, 428, 288, 252]],
       nodes: [
         ["request", 310, 10, 260, "Request arrives", "any method, any path", F.index, "The WAF middleware is the outermost layer of the app, so it sees a request before CORS handling and before any route."],
-        ["stream", 310, 68, 260, "Stream or metrics?", "/api/events/threats, /api/metrics", F.middleware, "These two paths skip the middleware completely. They are not even counted, because the middleware base class cannot carry long streams."],
-        ["count", 310, 126, 260, "Count the request", "requests_analyzed + 1", F.engine, "The counter on the dashboard. It includes the bypassed paths of the next step."],
-        ["bypass", 310, 184, 260, "Bypass path?", "health, docs, static files", F.middleware, "/api/health, /api/docs, /api/redoc, /api/openapi.json, /favicon.ico and plain /static/ files are not inspected or limited."],
+        ["stream", 310, 68, 260, "Stream or metrics?", "/api/events/threats, /api/metrics", F.middleware, "These two paths skip the middleware completely. The middleware base class cannot carry long streams."],
+        ["bypass", 310, 126, 260, "Bypass path?", "health, docs, static files", F.middleware, "/api/health, /api/docs, /api/redoc, /api/openapi.json, /favicon.ico and plain /static/ files are not inspected or limited."],
+        ["count", 310, 184, 260, "Count the request", "requests inspected + 1", F.engine, "The number on the dashboard. A request that goes over the rate limit is counted too."],
         ["ip", 310, 242, 260, "Find the client IP", "proxy header, X-Real-IP, socket", F.middleware, "X-Forwarded-For counts only when the connection comes from a trusted proxy. Then X-Real-IP is used, and the socket address last."],
         ["rate", 310, 300, 260, "Rate limit", "20 in 1 s, 300 in 60 s", F.limiter, "A sliding window for each IP address, checked first because it is the cheapest check."],
         ["abuse", 310, 358, 260, "AbuseIPDB score", "only with an API key", F.abuse, "Blocks an address with a score of 85 or more. The threshold is ABUSEIPDB_THRESHOLD. If the service does not answer in 3 seconds the request goes on.", "optional"],
@@ -67,18 +67,18 @@
         ["verdict", 310, 704, 260, "Critical or high?", "the highest level decides", F.middleware, "Critical and high violations block the request. Medium and low ones are written to the log, and the request goes on."],
         ["route", 310, 794, 130, "Route runs", "FastAPI", "api/routes/", "Your endpoint. The firewall adds no other check after this point."],
         ["allowed", 460, 794, 160, "Response", "X-WAF-Protected", F.middleware, "The route's own status, with X-WAF-Protected and X-WAF-Request-ID added. Bypassed paths do not get these headers.", "pass"],
-        ["direct", 20, 126, 200, "Route runs", "not inspected", "api/routes/", "The request reaches its route without any firewall check and without the X-WAF headers.", "pass"],
+        ["direct", 20, 97, 200, "Route runs", "not inspected", "api/routes/", "The request reaches its route without any firewall check and without the X-WAF headers.", "pass"],
         ["limited", 670, 300, 190, "429", "Retry-After: 60", F.middleware, "Names the limit that was reached: burst or global. It is counted in the metrics, but it is not a threat event.", "block"],
         ["blocked", 670, 704, 190, "403 Forbidden", "request ID only", F.middleware, "The answer has a request ID and no rule names. Only /api/secure/test lists the violations.", "block"],
         ["event", 670, 794, 190, "Threat event", "to the live feed", F.engine, "Adds one to the blocked counter and publishes the event. See the Live threat feed tab.", "block"]
       ],
       edges: [
         ["request", "stream", [[440, 56], [440, 68]]],
-        ["stream", "direct", [[310, 91], [120, 91], [120, 126]], "yes", [286, 83], "pass"],
-        ["stream", "count", [[440, 114], [440, 126]]],
-        ["count", "bypass", [[440, 172], [440, 184]]],
-        ["bypass", "direct", [[310, 207], [120, 207], [120, 172]], "yes", [286, 199], "pass"],
-        ["bypass", "ip", [[440, 230], [440, 242]]],
+        ["stream", "direct", [[310, 91], [265, 91], [265, 113], [220, 113]], "yes", [282, 83], "pass"],
+        ["stream", "bypass", [[440, 114], [440, 126]]],
+        ["bypass", "direct", [[310, 149], [265, 149], [265, 127], [220, 127]], "yes", [282, 163], "pass"],
+        ["bypass", "count", [[440, 172], [440, 184]]],
+        ["count", "ip", [[440, 230], [440, 242]]],
         ["ip", "rate", [[440, 288], [440, 300]]],
         ["ip", "blocklist", [[310, 265], [240, 265], [240, 475], [310, 475]], "/api/admin/ skips both", [84, 370]],
         ["rate", "limited", [[570, 323], [670, 323]], "over", [604, 315], "block"],
@@ -95,8 +95,8 @@
         ["blocked", "event", [[765, 750], [765, 794]], "", null, "block"]
       ],
       routes: {
-        clean: ["request", "stream", "count", "bypass", "ip", "rate", "abuse", "blocklist", "headers", "decode", "rules", "verdict", "route", "allowed"],
-        attack: ["request", "stream", "count", "bypass", "ip", "rate", "abuse", "blocklist", "headers", "decode", "rules", "verdict", "blocked", "event"]
+        clean: ["request", "stream", "bypass", "count", "ip", "rate", "abuse", "blocklist", "headers", "decode", "rules", "verdict", "route", "allowed"],
+        attack: ["request", "stream", "bypass", "count", "ip", "rate", "abuse", "blocklist", "headers", "decode", "rules", "verdict", "blocked", "event"]
       }
     },
 
@@ -285,26 +285,11 @@
       }
     }
 
-    const select = (tab, focus) => {
-      for (const other of tabs) {
-        const selected = other === tab;
-        other.setAttribute("aria-selected", String(selected));
-        other.tabIndex = selected ? 0 : -1;
-        document.getElementById(other.getAttribute("aria-controls")).hidden = !selected;
-      }
-      explain(DIAGRAMS[tab.dataset.diagram].title, "Point at a box, or move to it with Tab, to see what it does and where its code is.", "");
-      if (focus) tab.focus();
-    };
-    tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => select(tab));
-      tab.addEventListener("keydown", (event) => {
-        const to = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
-        if (to === undefined) return;
-        event.preventDefault();
-        select(tabs[(to + tabs.length) % tabs.length], true);
-      });
-    });
-    select(tabs[0]);
+    const introduce = (tab) => explain(
+      DIAGRAMS[tab.dataset.diagram].title, "Point at a box, or move to it with Tab, to see what it does and where its code is.", ""
+    );
+    container.addEventListener("tab:select", (event) => introduce(event.target));
+    introduce(tabs[0]);
   }
 
   init(document.getElementById("architecture-diagrams"));

@@ -162,7 +162,6 @@ class WAFMiddleware(BaseHTTPMiddleware):
 
         start_time = time.perf_counter()
 
-        self.engine.increment_request_counter()
         path = request.url.path
 
         # Allow bypass paths
@@ -172,6 +171,7 @@ class WAFMiddleware(BaseHTTPMiddleware):
             response_time.observe(time.perf_counter() - start_time)
             return cast(Response, response)
 
+        self.engine.increment_request_counter()
         client_ip = self._get_client_ip(request)
 
         # Rate limit check (before WAF analysis — cheapest gate first)

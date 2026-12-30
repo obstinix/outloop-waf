@@ -40,10 +40,10 @@ The order of the checks in `middleware.py` and `engine.py`.
 flowchart TD
     request["Request arrives"] --> stream{"Stream or metrics?<br/>/api/events/threats, /api/metrics"}
     stream -->|yes| direct["Route runs<br/>not inspected"]
-    stream --> count["Count the request"]
-    count --> bypass{"Bypass path?<br/>health, docs, static files"}
+    stream --> bypass{"Bypass path?<br/>health, docs, static files"}
     bypass -->|yes| direct
-    bypass --> ip["Find the client IP<br/>proxy header, X-Real-IP, socket"]
+    bypass --> count["Count the request"]
+    count --> ip["Find the client IP<br/>proxy header, X-Real-IP, socket"]
     ip -->|"/api/admin/ skips both"| blocklist
     ip --> rate{"Rate limit<br/>20 in 1 s, 300 in 60 s"}
     rate -->|over| limited["429<br/>Retry-After: 60"]
