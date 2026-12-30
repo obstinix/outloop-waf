@@ -181,6 +181,21 @@
 .swagger-ui .headers-wrapper td, .swagger-ui .headers-wrapper th, .swagger-ui .header-col { color: var(--gray-300) !important; }
 .swagger-ui .response-control-media-type__title, .swagger-ui .response__extension { color: var(--gray-300); }
 
+.swagger-ui .opblock.is-open .opblock-summary { border-color: var(--gray-700); }
+.swagger-ui .highlight-code .download-contents, .swagger-ui .download-contents {
+  height: auto;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--gray-600);
+  border-radius: var(--radius-sm);
+  background-color: var(--gray-800);
+  color: var(--gray-100);
+  font-family: var(--font-sans);
+  font-weight: 500;
+}
+.swagger-ui .responses-inner .highlight-code .copy-to-clipboard:has(+ .download-contents), .swagger-ui .highlight-code:has(.download-contents) .copy-to-clipboard { right: 112px; }
+.swagger-ui .download-contents:hover { background-color: var(--gray-700); }
+.swagger-ui .renderedMarkdown ul, .swagger-ui .markdown ul, #redoc .api-content ul:not([class]):not([role]) { list-style: disc; }
+
 /* ── ReDoc ──────────────────────────────────────────────────────── */
 
 #redoc h1, #redoc h2, #redoc h3, #redoc h5 { color: var(--gray-50); }
