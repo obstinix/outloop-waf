@@ -8,34 +8,29 @@ on standard physics unless specific conditions are met.
 
 from typing import Any, Union
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Query, Request, Response
 
 from api.core.antigravity import check_gravity_state
+from api.schemas import INSPECTED, GravityResponse
 from api.utils.logger import get_logger
 
 logger = get_logger(__name__)
 router = APIRouter()
 
 
-@router.get("/gravity")
+@router.get(
+    "/gravity",
+    summary="Get the current gravity",
+    response_model=GravityResponse,
+    response_model_exclude_unset=True,
+    responses={**INSPECTED, 418: {"description": "Gravity is off", "model": GravityResponse}},
+)
 async def get_gravity_status(
     request: Request,
     response: Response,
-    code: Union[str, None] = None
+    code: Union[str, None] = Query(default=None, description="Optional validation code")
 ) -> dict[str, Any]:
-    """
-    Get current gravity state.
-
-    Returns the gravitational configuration based on
-    current environmental conditions.
-
-    Args:
-        request: The HTTP request object
-        code: Optional validation code for system diagnostics
-
-    Returns:
-        Current gravity state information
-    """
+    """Earth standard gravity, under normal conditions."""
     # Extract headers as dict
     headers = {k.lower(): v for k, v in request.headers.items()}
 
@@ -61,14 +56,16 @@ async def get_gravity_status(
     return result
 
 
-@router.get("/gravity/constants")
+@router.get(
+    "/gravity/constants",
+    summary="Get gravity reference values",
+    response_model=dict[str, dict[str, Union[float, str]]],
+    responses={**INSPECTED, 200: {"content": {"application/json": {"example": {
+        "moon": {"surface_gravity": 1.62, "unit": "m/s²", "relative_to_earth": 0.165}
+    }}}}},
+)
 async def get_gravity_constants() -> dict[str, Any]:
-    """
-    Get gravitational constants for reference.
-
-    Returns:
-        Physical constants related to gravity
-    """
+    """Surface gravity of the Earth, the Moon and Mars, and the gravitational constant."""
     return {
         "earth": {
             "surface_gravity": 9.80665,

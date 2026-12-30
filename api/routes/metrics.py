@@ -7,8 +7,9 @@ from fastapi.responses import PlainTextResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 
 from api.routes.health import get_engine
+from api.waf.engine import WAFEngine
 
-router = APIRouter(tags=["metrics"])
+router = APIRouter(tags=["Metrics"])
 
 # Metrics registry
 requests_total = Counter(
@@ -36,8 +37,27 @@ blocked_ips_gauge = Gauge(
     "Number of IPs currently in the blocklist"
 )
 
-@router.get("/api/metrics")
-async def metrics_endpoint(engine=Depends(get_engine)):
+@router.get(
+    "/api/metrics",
+    summary="Get Prometheus metrics",
+    response_class=PlainTextResponse,
+    responses={200: {
+        "description": "Prometheus text format",
+        "content": {"text/plain": {"example": (
+            "# HELP waf_blocked_total Total requests blocked by WAF\n"
+            "# TYPE waf_blocked_total counter\n"
+            'waf_blocked_total{rule="XSS: Script tag"} 3.0\n'
+            "# HELP waf_blocked_ips_current Number of IPs currently in the blocklist\n"
+            "# TYPE waf_blocked_ips_current gauge\n"
+            "waf_blocked_ips_current 1.0\n"
+        )}},
+    }},
+)
+async def metrics_endpoint(engine: WAFEngine = Depends(get_engine)) -> PlainTextResponse:
+    """
+    Counters for requests, blocks and rule hits, a histogram of processing time
+    and the current number of blocked IPs. Not inspected or rate limited.
+    """
     # Update gauge from current engine state
     stats = engine.get_stats()
     blocked_ips_gauge.set(stats.get("blocked_ips", 0))

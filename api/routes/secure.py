@@ -8,10 +8,17 @@ Processes requests that pass through WAF inspection.
 from datetime import datetime
 from typing import Any, Union
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
 from api.core.logic import get_service
+from api.schemas import (
+    INSPECTED,
+    SandboxBlockedResponse,
+    SandboxPassedResponse,
+    SecureInfoResponse,
+    example,
+)
 from api.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -23,6 +30,8 @@ class SecurePayload(BaseModel):
     data: str = Field(..., min_length=1, max_length=1000)
     metadata: Union[dict[str, Any], None] = None
 
+    model_config = example(data="This is legitimate data", metadata={"source": "docs"})
+
 
 class SecureResponse(BaseModel):
     """Response model for secure endpoint."""
@@ -31,15 +40,17 @@ class SecureResponse(BaseModel):
     message: str
     waf_verified: bool
 
+    model_config = example(
+        success=True,
+        processed_at="2026-06-19T10:22:01.442193",
+        message="Data processed successfully through WAF-protected endpoint",
+        waf_verified=True
+    )
 
-@router.get("/secure/info")
+
+@router.get("/secure/info", summary="Describe the protected endpoints", response_model=SecureInfoResponse, responses=INSPECTED)
 async def secure_info(request: Request) -> dict[str, Any]:
-    """
-    Get information about the secure endpoint.
-
-    Returns:
-        Endpoint documentation and WAF status
-    """
+    """Which methods the protected endpoints accept and what the firewall looks for."""
     waf_request_id = request.headers.get("x-waf-request-id", "unknown")
 
     return {
@@ -57,23 +68,19 @@ async def secure_info(request: Request) -> dict[str, Any]:
     }
 
 
-@router.post("/secure/process", response_model=SecureResponse)
+@router.post(
+    "/secure/process",
+    summary="Send a JSON body through the firewall",
+    response_model=SecureResponse,
+    responses=INSPECTED,
+)
 async def process_secure_data(
     payload: SecurePayload,
     request: Request
 ) -> SecureResponse:
     """
-    Process data through the secure WAF-protected endpoint.
-
-    If this endpoint is reached, the request has passed
-    all WAF security checks.
-
-    Args:
-        payload: The data to process
-        request: The HTTP request object
-
-    Returns:
-        Processing confirmation with WAF verification status
+    The body is inspected like any other part of a request. A 200 answer means
+    that it matched no rule.
     """
     service = get_service()
     # If request reaches this endpoint, it passed WAF inspection
@@ -93,21 +100,31 @@ async def process_secure_data(
     )
 
 
-@router.get("/secure/test")
+@router.get(
+    "/secure/test",
+    summary="Test a payload",
+    response_model=SandboxPassedResponse,
+    responses={**INSPECTED, 403: {
+        "description": "The payload matched a rule. This is the only route that says which one.",
+        "model": SandboxBlockedResponse,
+    }},
+)
 async def test_waf_protection(
     request: Request,
-    payload: Union[str, None] = None
+    payload: Union[str, None] = Query(
+        default=None,
+        description="The text to inspect",
+        openapi_examples={
+            "clean": {"summary": "Clean text", "value": "Hello World"},
+            "sqli": {"summary": "SQL injection", "value": "1 OR 1=1"},
+            "xss": {"summary": "Cross-site scripting", "value": "<script>alert(1)</script>"},
+        }
+    )
 ) -> dict[str, Any]:
     """
-    Test endpoint for demonstrating WAF protection.
-
-    Try sending malicious payloads to see WAF blocking in action.
-
-    Args:
-        payload: Optional test payload (will be inspected by WAF)
-
-    Returns:
-        Confirmation that request passed WAF inspection
+    The endpoint behind the dashboard sandbox. Nothing is executed: the payload
+    is only compared with the rules. It answers 200 if no rule matched and 403
+    with the matching rules otherwise.
     """
     waf_request_id = request.headers.get("x-waf-request-id", "unknown")
 
