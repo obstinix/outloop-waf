@@ -74,7 +74,6 @@ class SecurityRules:
             (r"(\'|\")(\s*)(OR|AND)(\s*)(\'|\"|\d)", "Quote-based injection"),
             (r"(\bINFORMATION_SCHEMA\b)", "Schema enumeration"),
             (r"(\bSYSOBJECTS\b|\bSYSTABLES\b)", "System table access"),
-            # SQL Injection — Enhanced
             (r"(?i)(0x[0-9a-f]+)", "Hex-encoded SQL payload"),
             (r"(?i)(\bchar\s*\(\s*\d+)", "SQL CHAR() encoding"),
             (r"(?i)(sleep\s*\(\s*\d+\s*\))", "SQL time-based blind injection"),
@@ -159,7 +158,6 @@ class SecurityRules:
             (rf"\|\|\s*{cmd_list}\b", "OR command chaining"),
             (r">\s*\/", "Output redirection to root"),
             (r"<\s*\/", "Input redirection from root"),
-            # Standalone commands pattern
             (
                 r"(?i)\b(ls|cat|rm|wget|curl|bash|sh|zsh|python[23]?|perl|ruby|php|node|"
                 r"nc|netcat|nmap|chmod|chown|sudo|dd|tee|awk|sed|find|grep|xargs|"
@@ -182,17 +180,14 @@ class SecurityRules:
     def _initialize_other_rules(self) -> None:
         """Define SSRF, Template Injection, and Prototype Pollution detection patterns."""
         patterns = [
-            # SSRF — Server-Side Request Forgery
             (r"(?i)(169\.254\.169\.254)", "AWS metadata endpoint SSRF"),
             (r"(?i)(metadata\.google\.internal)", "GCP metadata endpoint SSRF"),
             (r"(?i)(http://169\.254)", "Cloud metadata SSRF"),
             (r"(?i)\b(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})\b", "Private IP SSRF"),
 
-            # Template injection (SSTI)
             (r"(?i)(\{\{.*?\}\}|\{%.*?%\})", "Template injection (Jinja2/Twig)"),
             (r"(?i)(\$\{.*?\})", "Template injection (EL/Freemarker)"),
 
-            # JSON prototype pollution
             (r"(?i)(__proto__|constructor\.prototype|Object\.prototype)", "Prototype pollution"),
         ]
 

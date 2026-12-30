@@ -83,13 +83,10 @@ async def process_secure_data(
     that it matched no rule.
     """
     service = get_service()
-    # If request reaches this endpoint, it passed WAF inspection
-    # WAF would have blocked it with 403 if threat detected
     waf_protected = True
 
     logger.info(f"Processing secure request | WAF verified: {waf_protected}")
 
-    # Process the data
     service.process_request({"data": payload.data})
 
     return SecureResponse(

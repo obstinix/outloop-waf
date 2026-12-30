@@ -1,4 +1,4 @@
-# Shared by setup.sh, dev.sh and check.sh. Not meant to be run by itself.
+# Shared by setup.sh and dev.sh. Not meant to be run by itself.
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 

@@ -64,7 +64,6 @@ class RequestContext:
             self.body if self.body else ""
         ]
 
-        # Include relevant header values
         suspicious_headers = ["referer", "cookie", "x-forwarded-for"]
         for header in suspicious_headers:
             if header in self.headers:
@@ -138,7 +137,6 @@ class WAFEngine:
         """
         decoded = content
 
-        # Multiple URL decode passes
         for _ in range(3):
             new_decoded = unquote(decoded)
             if new_decoded == decoded:
@@ -158,7 +156,6 @@ class WAFEngine:
         """
         violations = []
 
-        # Check for header injection (CRLF)
         for name, value in headers.items():
             if "\r" in value or "\n" in value:
                 violations.append({
@@ -168,7 +165,6 @@ class WAFEngine:
                     "matched_content": f"{name}: [CRLF detected]"
                 })
 
-        # Check for excessively long header values
         max_header_length = 8192
         for name, value in headers.items():
             if len(value) > max_header_length:
@@ -211,7 +207,6 @@ class WAFEngine:
 
         logger.debug(f"Analyzing request {request_id}: {context.method} {context.path}")
 
-        # Check if IP is blocked
         if self.is_ip_blocked(context.client_ip):
             violations.append({
                 "rule_id": "IP-001",
@@ -220,20 +215,16 @@ class WAFEngine:
                 "matched_content": context.client_ip
             })
 
-        # Validate HTTP method
         method_violation = self._validate_method(context.method, context.path)
         if method_violation:
             violations.append(method_violation)
 
-        # Validate headers
         header_violations = self._validate_headers(context.headers)
         violations.extend(header_violations)
 
-        # Get and decode all content for analysis
         raw_content = context.get_all_content()
         decoded_content = self._decode_content(raw_content)
 
-        # Run content through security rules
         rule_violations = self.rules.check_content(decoded_content)
         for rule, matched in rule_violations:
             violations.append({
@@ -247,7 +238,6 @@ class WAFEngine:
         if raw_content != decoded_content:
             raw_violations = self.rules.check_content(raw_content)
             for rule, matched in raw_violations:
-                # Avoid duplicates
                 if not any(v["rule_id"] == rule.id for v in violations):
                     violations.append({
                         "rule_id": rule.id,
@@ -256,11 +246,9 @@ class WAFEngine:
                         "matched_content": matched[:100]
                     })
 
-        # Calculate analysis time
         end_time = datetime.utcnow()
         analysis_time = (end_time - start_time).total_seconds() * 1000
 
-        # Determine overall threat level
         is_threat = len(violations) > 0
         max_threat_level = None
 
@@ -367,4 +355,3 @@ class WAFEngine:
 
 # Module-level singleton — shared across the app within one process
 waf_engine = WAFEngine()
-

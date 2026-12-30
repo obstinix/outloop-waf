@@ -47,7 +47,6 @@ class StructuredFormatter(logging.Formatter):
         if record.exc_info:
             log_data["exception"] = self.formatException(record.exc_info)
 
-        # Merge extra fields if present
         extra = record.__dict__.get("extra", {})
         if extra:
             log_data.update(extra)
@@ -75,15 +74,12 @@ def configure_logging(
     root_logger = logging.getLogger()
     root_logger.setLevel(level)
 
-    # Remove existing handlers
     for handler in root_logger.handlers[:]:
         root_logger.removeHandler(handler)
 
-    # Create console handler
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(level)
 
-    # Set formatter
     if structured:
         console_handler.setFormatter(StructuredFormatter())
     else:
@@ -115,4 +111,3 @@ def get_logger(name: str) -> logging.Logger:
         _loggers[name] = log_instance
 
     return _loggers[name]
-

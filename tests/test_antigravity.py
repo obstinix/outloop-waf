@@ -32,7 +32,6 @@ class TestGravityValidation:
             headers={"X-Antigravity": "true"}
         )
         
-        # When both conditions are met, special behavior activates
         assert response.status_code == 418  # I'm a teapot
         data = response.json()
         assert data["status"] == "disabled 🚀"

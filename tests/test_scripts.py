@@ -30,25 +30,19 @@ def base():
     thread.join(timeout=5)
 
 
-def test_smoke_passes_on_a_working_app(base):
-    result = run("smoke.py", base)
-    assert result.returncode == 0, result.stdout
-    assert "blocked by SQLI-002" in result.stdout
-
-
 def test_attack_demo_prints_every_verdict(base):
     result = run("attack-demo.py", base)
     assert result.returncode == 0, result.stdout
     assert "8 of 8 as expected" in result.stdout
 
 
-@pytest.mark.parametrize("name", ["smoke.py", "attack-demo.py"])
-def test_scripts_fail_clearly(name):
+def test_attack_demo_fails_clearly():
+    name = "attack-demo.py"
     assert run(name, "http://127.0.0.1:9").returncode == 1
     assert run(name, "not-a-url").returncode == 2
 
 
-@pytest.mark.parametrize("name", ["smoke.py", "attack-demo.py", "build-terminal-files.py"])
+@pytest.mark.parametrize("name", ["attack-demo.py", "build-terminal-files.py"])
 def test_help(name):
     result = run(name, "--help")
     assert result.returncode == 0

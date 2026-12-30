@@ -36,12 +36,10 @@ class AbuseIPDBClient:
         if not ABUSEIPDB_API_KEY:
             return None
 
-        # Check cached entry
         cached = self._get_cached_score(ip)
         if cached is not None:
             return cached
 
-        # Query endpoint
         try:
             async with httpx.AsyncClient(timeout=3.0) as client:
                 headers = {

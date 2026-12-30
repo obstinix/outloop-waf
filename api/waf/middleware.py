@@ -44,7 +44,6 @@ class WAFMiddleware(BaseHTTPMiddleware):
     and blocks threats before they reach application endpoints.
     """
 
-    # Paths that bypass WAF inspection
     BYPASS_PATHS = {
         "/api/docs",
         "/api/redoc",
@@ -71,8 +70,6 @@ class WAFMiddleware(BaseHTTPMiddleware):
                 await self.app(scope, receive, send)
                 return
         await super().__call__(scope, receive, send)
-
-
 
     async def _extract_body(self, request: Request) -> str:
         """Safely extract request body content."""
@@ -164,7 +161,6 @@ class WAFMiddleware(BaseHTTPMiddleware):
 
         path = request.url.path
 
-        # Allow bypass paths
         if self._should_bypass(path):
             response = await call_next(request)
             requests_total.labels(method=request.method, status=str(response.status_code)).inc()
@@ -191,7 +187,6 @@ class WAFMiddleware(BaseHTTPMiddleware):
                 }
             )
 
-        # AbuseIPDB Threat Intelligence IP lookup
         if not path.startswith("/api/admin"):
             from api.core.abuseipdb import ABUSEIPDB_THRESHOLD, abuse_ipdb_client
 
@@ -214,7 +209,6 @@ class WAFMiddleware(BaseHTTPMiddleware):
                     threat_level=ThreatLevel.HIGH.value
                 )
 
-                # Prometheus metrics
                 requests_total.labels(method=request.method, status="403").inc()
                 blocked_total.labels(rule="AbuseIPDB").inc()
                 response_time.observe(time.perf_counter() - start_time)
@@ -232,7 +226,6 @@ class WAFMiddleware(BaseHTTPMiddleware):
                     }
                 )
 
-        # Build request context for analysis
         headers = dict(request.headers)
         body = await self._extract_body(request)
 
@@ -245,15 +238,12 @@ class WAFMiddleware(BaseHTTPMiddleware):
             client_ip=client_ip
         )
 
-        # Run WAF analysis
         assessment = self.engine.analyze(context)
 
-        # Block if threat detected
         if assessment.is_threat:
             first_violation = assessment.violations[0]
             rule_name = first_violation["rule_name"]
 
-            # Log the block (structured in prod, standard string in dev)
             import os
             if os.getenv("ENVIRONMENT") == "production":
                 logger.warning("request_blocked", extra={
@@ -273,7 +263,6 @@ class WAFMiddleware(BaseHTTPMiddleware):
                     f"Rule: {rule_name}"
                 )
 
-            # Determine blocking behavior based on threat level
             if assessment.threat_level in [ThreatLevel.CRITICAL, ThreatLevel.HIGH]:
                 self.engine.increment_blocked_counter()
                 self._emit_block_event(
@@ -285,7 +274,6 @@ class WAFMiddleware(BaseHTTPMiddleware):
                     threat_level=first_violation["threat_level"]
                 )
 
-                # Prometheus metrics
                 requests_total.labels(method=request.method, status="403").inc()
                 blocked_total.labels(rule=rule_name).inc()
                 for violation in assessment.violations:
@@ -315,12 +303,10 @@ class WAFMiddleware(BaseHTTPMiddleware):
                     f"Low-severity threat allowed through | ID: {assessment.request_id}"
                 )
 
-        # Add WAF headers to response
         response = await call_next(request)
         response.headers["X-WAF-Protected"] = "true"
         response.headers["X-WAF-Request-ID"] = assessment.request_id
 
-        # Prometheus metrics
         requests_total.labels(method=request.method, status=str(response.status_code)).inc()
         if assessment.is_threat:
             for violation in assessment.violations:

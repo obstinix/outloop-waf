@@ -47,7 +47,6 @@ class RateLimiter:
 
     def _check_memory(self, ip: str, limit_name: str, max_req: int, window: int, now: float) -> bool:
         key = f"{limit_name}:{ip}"
-        # Remove old entries
         self._windows[key] = [t for t in self._windows[key] if now - t < window]
         count = len(self._windows[key])
         self._windows[key].append(now)

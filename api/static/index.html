@@ -400,8 +400,8 @@ docker compose up --build</code></pre></div>
             <p>The compose file also starts a Redis container. The app does not use it, because it only speaks the Upstash REST protocol.</p>
           </div>
           <div role="tabpanel" id="panel-vercel" aria-labelledby="tab-vercel" hidden>
-            <p>Fork the repository and import it at <a href="https://vercel.com/new">vercel.com/new</a>. <code>vercel.json</code> has the build settings, so leave the form as it is. Every push to <code>main</code> deploys. Then check the result:</p>
-            <div class="code-block"><pre tabindex="0" aria-label="Commands for Vercel"><code>python scripts/smoke.py https://your-project.vercel.app</code></pre></div>
+            <p>Fork the repository and import it at <a href="https://vercel.com/new">vercel.com/new</a>. <code>vercel.json</code> has the build settings, so leave the form as it is. Every push to <code>main</code> deploys. To try it with real payloads:</p>
+            <div class="code-block"><pre tabindex="0" aria-label="Commands for Vercel"><code>python scripts/attack-demo.py https://your-project.vercel.app</code></pre></div>
             <p>Set <code>WAF_ADMIN_KEY</code> in the project settings to turn the admin API on. Add Upstash Redis if the blocklist must be shared and permanent.</p>
           </div>
         </div>

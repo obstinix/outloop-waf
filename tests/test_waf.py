@@ -105,7 +105,6 @@ class TestWAFRules:
     
     def test_encoded_attack_blocked(self, client: TestClient):
         """Verify URL-encoded attacks are detected and blocked."""
-        # URL-encoded path traversal
         response = client.get("/api/secure/test?payload=%2e%2e%2f%2e%2e%2fetc%2fpasswd")
         assert response.status_code == 403
     

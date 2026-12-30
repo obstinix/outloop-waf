@@ -73,7 +73,6 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# CORS configuration for frontend integration
 ALLOWED_ORIGINS = os.getenv(
     "ALLOWED_ORIGINS",
     "https://outloop-waf.vercel.app,http://localhost:3000"
@@ -87,10 +86,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# WAF Middleware - Core security layer
 app.add_middleware(WAFMiddleware, engine=waf_engine)
 
-# Route registration
 app.include_router(health.router, prefix="/api", tags=["Health"])
 app.include_router(secure.router, prefix="/api", tags=["Sandbox"])
 app.include_router(gravity.router, prefix="/api", tags=["Gravity"])
@@ -164,6 +161,3 @@ async def serve_frontend() -> HTMLResponse:
             "Expires": "0"
         }
     )
-
-
-# Vercel automatically detects the FastAPI 'app' variable for serverless functions

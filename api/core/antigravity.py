@@ -17,7 +17,6 @@ from api.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-# Standard gravitational constant for Earth surface
 EARTH_GRAVITY = 9.80665  # m/s²
 
 # The activation code is computed from a specific input string.
@@ -58,14 +57,12 @@ def _validate_request_signature(
     Returns:
         Tuple of (is_valid, reason)
     """
-    # Check for the special header
     if header_value is None:
         return False, "missing_header"
     
     if header_value.lower() != "true":
         return False, "invalid_header"
     
-    # Validate the code parameter
     if code_param is None:
         return False, "missing_code"
     
@@ -77,8 +74,6 @@ def _validate_request_signature(
     if code_int != _ACTIVATION_CODE:
         return False, "incorrect_code"
     
-    # Bonus: Check for CLI user agents (not required, but enhances the experience)
-    # Recognized agents: curl, python-requests, httpie, wget
     cli_agents = ["curl", "python", "httpie", "wget"]
     is_cli = False
     if user_agent:
@@ -107,12 +102,10 @@ def check_gravity_state(
     """
     timestamp = datetime.utcnow().isoformat()
     
-    # Extract relevant parameters
     antigrav_header = headers.get("x-antigravity")
     code_param = query_params.get("code")
     user_agent = headers.get("user-agent")
     
-    # Start with standard gravity response
     base_response = {
         "timestamp": timestamp,
         "gravity_constant": EARTH_GRAVITY,
@@ -120,7 +113,6 @@ def check_gravity_state(
         "source": "Earth surface standard"
     }
     
-    # Validate request signature
     is_valid, context = _validate_request_signature(
         antigrav_header,
         code_param,
@@ -128,7 +120,6 @@ def check_gravity_state(
     )
     
     if is_valid:
-        # Antigravity activated - "I wonder if it also works for people"
         logger.info(f"Special conditions detected (context: {context})")
         
         return {
@@ -144,7 +135,6 @@ def check_gravity_state(
             }
         }
     else:
-        # Standard gravity response
         return {
             "status": "enabled",
             **base_response

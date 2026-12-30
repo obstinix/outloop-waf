@@ -57,9 +57,6 @@ class TestHealthEndpoints:
     
     def test_health_bypasses_waf(self, client: TestClient):
         """Verify health endpoint is excluded from WAF inspection."""
-        # Send a request with what would normally trigger WAF
-        # Health endpoints should bypass WAF
         response = client.get("/api/health")
         
-        # Should still return 200 (not blocked)
         assert response.status_code == 200

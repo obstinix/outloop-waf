@@ -82,7 +82,6 @@ async def readiness_check(response: Response) -> dict[str, Any]:
     Kubernetes-style readiness probe. The service has no slow start, so it is
     ready whenever it can answer.
     """
-    # In a stateless WAF, we're always ready if we're running
     is_ready = True
 
     if not is_ready:

@@ -38,16 +38,13 @@ async def test_abuseipdb_fetches_and_caches_score():
     }
 
     with patch.object(abuseipdb_module, "ABUSEIPDB_API_KEY", "mock-key"):
-        # Mock httpx AsyncClient.get
         with patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
             mock_get.return_value = mock_response
 
-            # First query should call API
             score = await abuse_ipdb_client.get_abuse_score("1.2.3.4")
             assert score == 92
             assert mock_get.call_count == 1
 
-            # Second query should hit cache (call_count remains 1)
             score_cached = await abuse_ipdb_client.get_abuse_score("1.2.3.4")
             assert score_cached == 92
             assert mock_get.call_count == 1
@@ -58,7 +55,6 @@ async def test_abuseipdb_fails_gracefully():
     """Verify client handles API errors gracefully and fails open (returns None)."""
     with patch.object(abuseipdb_module, "ABUSEIPDB_API_KEY", "mock-key"):
         with patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
-            # Simulate connection error
             mock_get.side_effect = Exception("Connection Timeout")
 
             score = await abuse_ipdb_client.get_abuse_score("1.2.3.4")
@@ -81,7 +77,6 @@ def test_pre_waf_blocking_by_abuseipdb(client: TestClient):
 
     with patch.object(abuseipdb_module, "ABUSEIPDB_API_KEY", "mock-key"):
         with patch("httpx.AsyncClient.get", mock_get):
-            # Send normal request that should be blocked by AbuseIPDB before WAF inspection
             response = client.get("/api/secure/test?payload=safe_input")
             
             assert response.status_code == 403
@@ -110,5 +105,4 @@ def test_pre_waf_allows_below_threshold(client: TestClient):
     with patch.object(abuseipdb_module, "ABUSEIPDB_API_KEY", "mock-key"):
         with patch("httpx.AsyncClient.get", mock_get):
             response = client.get("/api/secure/test?payload=safe_input")
-            # Should bypass pre-WAF check and return 200 OK
             assert response.status_code == 200

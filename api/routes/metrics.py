@@ -11,7 +11,6 @@ from api.waf.engine import WAFEngine
 
 router = APIRouter(tags=["Metrics"])
 
-# Metrics registry
 requests_total = Counter(
     "waf_requests_total",
     "Total requests analyzed by WAF",
@@ -58,7 +57,6 @@ async def metrics_endpoint(engine: WAFEngine = Depends(get_engine)) -> PlainText
     Counters for requests, blocks and rule hits, a histogram of processing time
     and the current number of blocked IPs. Not inspected or rate limited.
     """
-    # Update gauge from current engine state
     stats = engine.get_stats()
     blocked_ips_gauge.set(stats.get("blocked_ips", 0))
     return PlainTextResponse(

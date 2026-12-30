@@ -52,10 +52,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Astro
-frontend/dist/
-frontend/.astro/
-
 # Vercel
 .vercel/
 

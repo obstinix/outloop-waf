@@ -31,21 +31,14 @@ async def get_gravity_status(
     code: Union[str, None] = Query(default=None, description="Optional validation code")
 ) -> dict[str, Any]:
     """Earth standard gravity, under normal conditions."""
-    # Extract headers as dict
     headers = {k.lower(): v for k, v in request.headers.items()}
 
-    # Build query params
     query_params = {"code": code} if code else {}
 
-    # Check gravity state
     result = check_gravity_state(headers, query_params)
 
-    # Set appropriate status code based on gravity state
-    # Standard response: 200
-    # Special conditions: Use appropriate HTTP semantics
     if result.get("status") == "disabled 🚀":
         # HTTP 418 "I'm a teapot" - A nod to RFC 2324
-        # Or 426 "Upgrade Required" - Because you've upgraded to antigravity
         response.status_code = 418
         response.headers["X-Gravity-State"] = "disabled"
         response.headers["X-Flight-Status"] = "cleared-for-takeoff"

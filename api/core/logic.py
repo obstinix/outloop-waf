@@ -86,7 +86,6 @@ class CoreService:
         """
         logger.debug(f"Processing request with {len(data)} fields")
 
-        # Simulate processing
         result = {
             "processed": True,
             "timestamp": datetime.utcnow().isoformat(),
@@ -96,7 +95,6 @@ class CoreService:
         return result
 
 
-# Global service instance
 _service_instance: Union[CoreService, None] = None
 
 
