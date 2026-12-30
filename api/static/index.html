@@ -31,9 +31,14 @@
   <link rel="preload" href="/static/vendor/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
 
+  <!-- Data files, linked here so that they get a version like every other asset -->
+  <meta name="terminal-files" content="/static/terminal-files.json">
+  <meta name="sandbox-payloads" content="/static/payloads.json">
+
   <!-- Animation is optional: app.js works without either of these files. -->
   <script defer src="/static/vendor/gsap/gsap.min.js"></script>
   <script defer src="/static/vendor/gsap/ScrollTrigger.min.js"></script>
+  <script defer src="/static/terminal.js"></script>
   <script defer src="/static/app.js"></script>
 </head>
 <body>
@@ -131,9 +136,7 @@
               <span class="status-dot" id="console-status-indicator"></span>
             </div>
           </div>
-          <div class="console-output" id="hero-terminal">
-            <div class="console-line">Waiting for engine startup logs...</div>
-          </div>
+          <div id="hero-terminal"></div>
         </div>
       </div>
     </section>
@@ -200,30 +203,30 @@
         <!-- Left presets menu -->
         <div class="playground-left">
           <span class="preset-group-title">Attack Presets</span>
-          <button class="preset-tab-btn" data-preset="sqli" onclick="loadPresetPayload('sqli')">
+          <button type="button" class="preset-tab-btn" data-preset="sqli">
             SQL Injection <span>→</span>
           </button>
-          <button class="preset-tab-btn" data-preset="xss" onclick="loadPresetPayload('xss')">
+          <button type="button" class="preset-tab-btn" data-preset="xss">
             Cross-Site Scripting <span>→</span>
           </button>
-          <button class="preset-tab-btn" data-preset="ssrf" onclick="loadPresetPayload('ssrf')">
+          <button type="button" class="preset-tab-btn" data-preset="ssrf">
             SSRF / Metadata <span>→</span>
           </button>
-          <button class="preset-tab-btn" data-preset="rce" onclick="loadPresetPayload('rce')">
+          <button type="button" class="preset-tab-btn" data-preset="rce">
             Shellshock RCE <span>→</span>
           </button>
-          <button class="preset-tab-btn" data-preset="lfi" onclick="loadPresetPayload('lfi')">
+          <button type="button" class="preset-tab-btn" data-preset="lfi">
             Local File Inclusion <span>→</span>
           </button>
-          <button class="preset-tab-btn" data-preset="path" onclick="loadPresetPayload('path')">
+          <button type="button" class="preset-tab-btn" data-preset="path">
             Path Traversal <span>→</span>
           </button>
-          <button class="preset-tab-btn" data-preset="cmd" onclick="loadPresetPayload('cmd')">
+          <button type="button" class="preset-tab-btn" data-preset="cmd">
             Command Injection <span>→</span>
           </button>
           
           <span class="preset-group-title">Baseline Presets</span>
-          <button class="preset-tab-btn" data-preset="clean" onclick="loadPresetPayload('clean')">
+          <button type="button" class="preset-tab-btn" data-preset="clean">
             Clean Request <span>→</span>
           </button>
         </div>
@@ -231,14 +234,10 @@
         <!-- Center Workspace -->
         <div class="playground-content">
           <div class="sandbox-console-wrapper">
-            <div class="sandbox-console-prompt">
-              <span class="sandbox-console-path">waf-analyzer:~# inspect --payload "</span>
-              <textarea id="sandbox-input" class="sandbox-textarea" rows="1" placeholder="Type or choose a payload to evaluate..."></textarea>
-              <span class="sandbox-console-path">"</span>
-            </div>
+            <div id="sandbox-terminal"></div>
             <div class="sandbox-console-footer">
               <span class="sandbox-console-char-count" id="sandbox-char-count">0 / 1000</span>
-              <button class="btn btn-primary" id="btn-analyze-sandbox" onclick="analyzeSandboxPayload()">
+              <button type="button" class="btn btn-primary" id="btn-analyze-sandbox">
                 Analyze Package
               </button>
             </div>
@@ -303,7 +302,7 @@
           <div class="panel-header">
             <div class="panel-title">
               <span class="pulse-dot"></span>
-              tail -f /var/log/waf/threats.log
+              Blocked requests
             </div>
           </div>
           <div class="soc-table-wrapper">
@@ -326,6 +325,7 @@
               </tbody>
             </table>
           </div>
+          <div id="threat-terminal"></div>
         </div>
 
         <!-- Right Side: Severity Breakdown -->
@@ -373,16 +373,6 @@
                 <div class="breakdown-progress-fill bg-low" id="breakdown-bar-low"></div>
               </div>
             </div>
-
-            <div class="breakdown-item">
-              <div class="breakdown-meta-row">
-                <span class="breakdown-name">OTHER</span>
-                <span class="breakdown-val-label" id="breakdown-val-other">0</span>
-              </div>
-              <div class="breakdown-progress-track">
-                <div class="breakdown-progress-fill bg-neutral" id="breakdown-bar-other"></div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -401,9 +391,9 @@
           <svg class="search-icon-marker" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/>
           </svg>
-          <input type="text" id="rules-search-field" class="text-input rules-search-field" placeholder="Search signature identifier, name, pattern..." oninput="filterRulesExplorer()">
+          <input type="text" id="rules-search-field" class="text-input rules-search-field" aria-label="Search rules" placeholder="Search signature identifier, name, pattern..." oninput="filterRulesExplorer()">
         </div>
-        <select id="rules-filter-severity" class="filter-select" onchange="filterRulesExplorer()">
+        <select id="rules-filter-severity" aria-label="Filter by severity" class="filter-select" onchange="filterRulesExplorer()">
           <option value="all">Severity: All</option>
           <option value="critical">Critical</option>
           <option value="high">High</option>
@@ -541,32 +531,33 @@
           <div id="admin-key-status" class="admin-status-text">Checking credentials configuration...</div>
         </div>
 
-        <div class="admin-grid" id="admin-ops-controls" style="opacity: 0.4; pointer-events: none; transition: opacity 0.2s ease;">
+        <div class="admin-grid">
           <!-- Left: CLI console output -->
           <div>
             <h3 class="admin-subpanel-title">Operations Console</h3>
             <div class="admin-action-row">
-              <button class="btn btn-secondary" onclick="fetchAdminStats()">waf admin stats</button>
-              <button class="btn btn-secondary" onclick="fetchAdminBlocklist()">waf blocklist show</button>
+              <button type="button" class="btn btn-secondary" data-admin-command="waf stats">waf stats</button>
+              <button type="button" class="btn btn-secondary" data-admin-command="waf blocklist">waf blocklist</button>
+              <button type="button" class="btn btn-secondary" data-admin-command="waf rules">waf rules</button>
             </div>
-            <div class="admin-output-console" id="admin-output-console">$ system ready. authenticate token request.</div>
+            <div id="admin-terminal"></div>
           </div>
 
           <!-- Right: Perimeter Ban controls -->
-          <div>
+          <div id="admin-ops-controls" inert>
             <h3 class="admin-subpanel-title">Address blocks control</h3>
             
             <div style="margin-bottom: var(--space-6);">
-              <label class="admin-label">Ban Target Host IP</label>
+              <label class="admin-label" for="admin-block-ip-addr">Ban Target Host IP</label>
               <div class="admin-input-row" style="flex-direction: column; gap: var(--space-2); max-width: 380px;">
-                <input type="text" id="admin-block-ip-addr" class="text-input" placeholder="Host IP (e.g. 192.168.1.102)">
-                <input type="text" id="admin-block-ip-reason" class="text-input" placeholder="Ban reason (e.g. AbuseIPDB threshold)">
+                <input type="text" id="admin-block-ip-addr" class="text-input" placeholder="Host IP (e.g. 203.0.113.42)">
+                <input type="text" id="admin-block-ip-reason" class="text-input" aria-label="Ban reason" placeholder="Ban reason (e.g. AbuseIPDB threshold)">
                 <button class="btn btn-primary" style="align-self: start;" onclick="blockIPAddress()">Enforce Ban</button>
               </div>
             </div>
 
             <div>
-              <label class="admin-label">Enforced IP Ban List</label>
+              <span class="admin-label">Enforced IP Ban List</span>
               <div class="admin-ban-table-wrapper">
                 <table class="admin-ban-table">
                   <thead>

@@ -1,0 +1,10 @@
+# Everything needed to work on the project: scripts/setup installs this file
+-r requirements.txt
+
+ruff>=0.6.0
+mypy>=1.11.0
+
+# Browser tests. They use Google Chrome if it is installed, otherwise run
+# `playwright install chromium` once.
+playwright>=1.45.0
+pytest-xdist>=3.6.0
