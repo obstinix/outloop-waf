@@ -137,10 +137,26 @@ def test_python_example_works(client: TestClient, monkeypatch):
     assert answers[1].json() == {"blocked": "203.0.113.42", "reason": "scanner"}
 
 
-def test_readme_diagrams_match_the_architecture_document():
-    blocks = [re.findall(r"```mermaid\n.*?```", (ROOT / name).read_text(encoding="utf-8"), re.S) for name in ("README.md", "docs/architecture.md")]
-    assert blocks[0] == blocks[1]
-    assert len(blocks[0]) == 4
+def test_readme_has_every_architecture_diagram():
+    readme, architecture = ((ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "docs/architecture.md"))
+    blocks = re.findall(r"```mermaid\n.*?```", architecture, re.S)
+    assert len(blocks) == 4
+    assert all(block in readme for block in blocks)
+
+
+README_PAYLOADS = re.findall(
+    r"^\| `(.+?)` \| .+? \| ((?:`[A-Z]+-\d{3}` ?)+) \|$", (ROOT / "README.md").read_text(encoding="utf-8"), re.M
+)
+
+
+@pytest.mark.parametrize("payload,rules", README_PAYLOADS, ids=lambda value: value[:24])
+def test_readme_payloads_match_the_listed_rules(client: TestClient, payload, rules):
+    violations = inspect(client, payload.replace("\\|", "|")).json()["violations"]
+    assert {violation["rule_id"] for violation in violations} == set(re.findall(r"[A-Z]+-\d{3}", rules))
+
+
+def test_readme_covers_every_kind_of_payload():
+    assert len(README_PAYLOADS) == 29
 
 
 def test_readme_lists_every_endpoint_and_variable():
